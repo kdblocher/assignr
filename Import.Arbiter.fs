@@ -2,6 +2,7 @@ namespace AssignrImport
 
 open System
 open System.IO
+open System.Text.RegularExpressions
 open AssignrImport.Core
 open AssignrImport.Util
 open AssignrImport.Log
@@ -46,6 +47,10 @@ module Import =
                     let fields = Util.parseCsvLine line
 
                     if fields.Length >= 6 then
+                        let arbGameId =
+                            let m = Regex.Match(fields.[0].Trim(), @"^\s*(\d+)")
+                            if m.Success then Some m.Groups.[1].Value else None
+
                         let dateTimeRaw = fields.[1]
                         let compRaw = fields.[2]
                         let venue = fields.[3]
@@ -73,7 +78,8 @@ module Import =
                             j <- j + 1
 
                         let fx: GameInput =
-                            { LeagueOpt = None
+                            { ID = arbGameId
+                              LeagueOpt = None
                               Venue = venue
                               StartLocal = dt
                               Home = home
@@ -86,10 +92,13 @@ module Import =
                             if roles.Count = 0 then
                                 "none"
                             else
-                                roles |> Seq.map (fun o -> $"{o.Role}:{o.Name}") |> String.concat " | "
+                                roles
+                                |> Seq.map (fun o -> $"{roleAbbrev o.Role}:{o.Name}")
+                                |> String.concat " | "
 
                         Log.info
-                            "[PARSED] %s %s | %s | %s vs %s | officials: %d (%s)"
+                            "[Arbiter] %s %s %s | %s | %s vs %s | officials: %d (%s)"
+                            (arbGameId |> Option.defaultValue "<none>")
                             (dt.ToString("yyyy-MM-dd"))
                             (dt.ToString("HH:mm"))
                             venue

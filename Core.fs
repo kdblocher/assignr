@@ -39,7 +39,8 @@ module Core =
             | Other s -> s
 
     type GameInput =
-        { LeagueOpt: string option
+        { ID: string option
+          LeagueOpt: string option
           Venue: string
           StartLocal: DateTime
           Home: string
@@ -49,7 +50,8 @@ module Core =
           Officials: Official list }
 
     type GameInstance =
-        { Venue: string
+        { ID: string option
+          Venue: string
           StartLocal: DateTime
           Home: string
           Away: string

@@ -59,8 +59,9 @@ module Pipeline =
         |> List.sortBy (fun g -> g.StartLocal, g.Venue, g.Home, g.Away)
         |> List.iteri (fun idx inst ->
             Log.info
-                "Fixture[%d]: %s %s  League=%s  Home=%s  Away=%s  Venue=%s  AgeGroup=%s"
+                "Fixture[%d]: %s %s %s League=%s Home=%s Away=%s Venue=%s AgeGroup=%s"
                 idx
+                (inst.ID |> Option.defaultValue "<none>")
                 (inst.StartLocal.ToString("yyyy-MM-dd"))
                 (inst.StartLocal.ToString("HH:mm"))
                 cli.leagueName

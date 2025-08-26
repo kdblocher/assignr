@@ -74,14 +74,16 @@ module Transform =
                 | AgeGroup.Varsity -> 120
                 | _ -> 90
 
-            [ { Venue = input.Venue
+            [ { ID = input.ID
+                Venue = input.Venue
                 StartLocal = input.StartLocal
                 Home = input.Home
                 Away = input.Away
                 Notes = input.Notes
                 AgeGroup = g1
                 Officials = input.Officials }
-              { Venue = input.Venue
+              { ID = input.ID
+                Venue = input.Venue
                 StartLocal = input.StartLocal.AddMinutes(float offsetMin)
                 Home = input.Home
                 Away = input.Away
@@ -89,7 +91,8 @@ module Transform =
                 AgeGroup = g2
                 Officials = input.Officials } ]
         | [ g1 ] ->
-            [ { Venue = input.Venue
+            [ { ID = input.ID
+                Venue = input.Venue
                 StartLocal = input.StartLocal
                 Home = input.Home
                 Away = input.Away

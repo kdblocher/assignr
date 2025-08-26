@@ -14,7 +14,8 @@ module Export =
     module Assignr =
 
         type CreateGame =
-            { league_name: string
+            { user_defined_id: string
+              league_name: string
               home_team_name: string
               away_team_name: string
               venue_name: string
@@ -177,7 +178,8 @@ module Export =
 
         let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =
             let payload: CreateGame =
-                { league_name = leagueName
+                { user_defined_id = inst.ID |> Option.defaultValue null
+                  league_name = leagueName
                   home_team_name = inst.Home
                   away_team_name = inst.Away
                   venue_name = inst.Venue

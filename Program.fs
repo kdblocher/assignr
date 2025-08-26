@@ -9,6 +9,7 @@ module Program =
     let main argv =
         try
             let cli = Cli.parse argv
+            Log.info "CLI: %s" (Cli.toLogString cli)
 
             Log.info
                 "assignments=%A dryRun=%b my='%s' import-kind=%s"

@@ -3,7 +3,6 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>preview</LangVersion>
-    <WarnOn>3390;$(WarnOn)</WarnOn>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -11,12 +10,14 @@
   <ItemGroup>
     <Compile Include="Logging.fs" />
     <Compile Include="Util.fs" />
-    <Compile Include="Models.fs" />
+    <Compile Include="Core.fs" />
+    <Compile Include="Ports.fs" />
     <Compile Include="Cli.fs" />
     <Compile Include="Http.fs" />
-    <Compile Include="Assignr.fs" />
-    <Compile Include="Arbiter.fs" />
-    <Compile Include="Upsert.fs" />
+    <Compile Include="Import.Arbiter.fs" />
+    <Compile Include="Export.Assignr.fs" />
+    <Compile Include="Transform.fs" />
+    <Compile Include="Pipeline.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 </Project>

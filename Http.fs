@@ -70,12 +70,7 @@ module Http =
 
     let postJson (http: HttpClient) (relUrl: string) (payload: string) =
         task {
-            Log.info
-                "POST %s
-Payload: %s"
-                relUrl
-                payload
-
+            Log.info "POST %s\nPayload: %s" relUrl payload
             use content = new StringContent(payload, Encoding.UTF8, def_post)
             use! resp = http.PostAsync(relUrl, content)
             let! body = resp.Content.ReadAsStringAsync()
@@ -91,33 +86,6 @@ Payload: %s"
                          body)
 
                 failwithf "POST failed %d" (int resp.StatusCode)
-
-            return body
-        }
-
-    let putJson (http: HttpClient) (relUrl: string) (payload: string) =
-        task {
-            Log.info
-                "PUT %s
-Payload: %s"
-                relUrl
-                payload
-
-            use content = new StringContent(payload, Encoding.UTF8, def_post)
-            use! resp = http.PutAsync(relUrl, content)
-            let! body = resp.Content.ReadAsStringAsync()
-
-            if not resp.IsSuccessStatusCode then
-                Log.error
-                    "PUT %s failed %d: %s"
-                    relUrl
-                    (int resp.StatusCode)
-                    (if body.Length > 800 then
-                         body.Substring(0, 800) + "..."
-                     else
-                         body)
-
-                failwithf "PUT failed %d" (int resp.StatusCode)
 
             return body
         }

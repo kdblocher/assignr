@@ -1,14 +1,23 @@
 namespace AssignrImport
 
 open System
-open AssignrImport.Log
-open AssignrImport.Domain
+open AssignrImport.Ports
 
-module CliParse =
-    let private asOpt (s: string) =
-        if String.IsNullOrWhiteSpace s then None else Some s
+module Cli =
 
-    let parse (argv: string[]) : Cli.T =
+    type CliArgs =
+        { siteId: string
+          leagueName: string
+          tzId: string
+          dryRun: bool
+          assignments: AssignMode
+          myName: string
+          clientId: string
+          clientSecret: string
+          importKind: string // "arbiter"
+          importPath: string }
+
+    let parse (argv: string[]) : CliArgs =
         let look (k: string) =
             argv
             |> Array.tryFind (fun a -> a.StartsWith(k + "="))
@@ -19,22 +28,14 @@ module CliParse =
             | Some v when not (String.IsNullOrWhiteSpace v) -> v
             | _ -> failwithf "Missing --%s" name
 
-        let parseDateOpt name =
-            look ("--" + name)
-            |> Option.bind (fun s ->
-                match DateTime.TryParse(s) with
-                | true, d -> Some d
-                | _ -> None)
-
         let assignMode =
             match look "--assignments" |> Option.defaultValue "none" with
-            | s when s.Equals("none", StringComparison.OrdinalIgnoreCase) -> AssignNone
-            | s when s.Equals("me", StringComparison.OrdinalIgnoreCase) -> AssignMe
-            | s when s.Equals("all", StringComparison.OrdinalIgnoreCase) -> AssignAll
+            | s when s.Equals("none", StringComparison.OrdinalIgnoreCase) -> AssignMode.AssignNone
+            | s when s.Equals("me", StringComparison.OrdinalIgnoreCase) -> AssignMode.AssignMe
+            | s when s.Equals("all", StringComparison.OrdinalIgnoreCase) -> AssignMode.AssignAll
             | other -> failwithf "Unknown --assignments=%s (use none|me|all)" other
 
         { siteId = req "site-id"
-          arbiterPath = req "arbiter"
           leagueName = req "league-name"
           tzId = look "--tz" |> Option.defaultValue "America/Chicago"
           dryRun =
@@ -49,5 +50,5 @@ module CliParse =
           clientSecret =
             look "--client-secret"
             |> Option.defaultValue (Environment.GetEnvironmentVariable "ASSIGNR_CLIENT_SECRET")
-          dateFrom = parseDateOpt "date-from"
-          dateTo = parseDateOpt "date-to" }
+          importKind = look "--import-kind" |> Option.defaultValue "arbiter"
+          importPath = req "import" }

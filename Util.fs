@@ -11,7 +11,7 @@ module Util =
     let eqi (a: string) (b: string) =
         String.Equals(trimOrEmpty a, trimOrEmpty b, StringComparison.OrdinalIgnoreCase)
 
-    /// Minimal CSV parser ...
+    /// Minimal CSV line parser (handles quotes, commas, and double-quotes inside fields)
     let parseCsvLine (line: string) : string[] =
         if isNull line then
             [||]

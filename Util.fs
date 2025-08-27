@@ -12,9 +12,9 @@ module Util =
         String.Equals(trimOrEmpty a, trimOrEmpty b, StringComparison.OrdinalIgnoreCase)
 
     /// Minimal CSV line parser (handles quotes, commas, and double-quotes inside fields)
-    let parseCsvLine (line: string) : string[] =
+    let parseCsvLine (line: string) =
         if isNull line then
-            [||]
+            List.empty
         else
             let res = ResizeArray<string>()
             let sb = StringBuilder()
@@ -45,7 +45,7 @@ module Util =
                 i <- i + 1
 
             res.Add(sb.ToString())
-            res.ToArray()
+            res.ToArray() |> Array.map (fun s -> s.Trim()) |> Array.toList
 
     // Date-time helpers
     let stripParenDay (s: string) =

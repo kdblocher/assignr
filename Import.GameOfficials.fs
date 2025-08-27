@@ -4,41 +4,10 @@ namespace AssignrImport.Import
 open System
 open System.Globalization
 open System.IO
-open System.Text
-open System.Text.RegularExpressions
 open AssignrImport.Core
+open AssignrImport.Util
 
 module GameOfficials =
-
-    // mini CSV splitter with quotes & "" handling
-    let private splitCsv (line: string) : string list =
-        let res, sb = ResizeArray<string>(), StringBuilder()
-        let mutable i, inQ = 0, false
-
-        while i < line.Length do
-            let c = line.[i]
-
-            if inQ then
-                if c = '"' then
-                    if i + 1 < line.Length && line.[i + 1] = '"' then
-                        sb.Append('"') |> ignore
-                        i <- i + 1
-                    else
-                        inQ <- false
-                else
-                    sb.Append(c) |> ignore
-            else
-                match c with
-                | '"' -> inQ <- true
-                | ',' ->
-                    res.Add(sb.ToString())
-                    sb.Clear() |> ignore
-                | _ -> sb.Append(c) |> ignore
-
-            i <- i + 1
-
-        res.Add(sb.ToString())
-        res |> Seq.map (fun s -> s.Trim()) |> Seq.toList
 
     let private isHeader (cols: string list) =
         match cols with
@@ -139,7 +108,7 @@ module GameOfficials =
             let mutable acc: GameInput list = []
 
             for line in lines do
-                let cols = splitCsv line
+                let cols = parseCsvLine line
 
                 if not (isHeader cols) then
                     match asRow cols with

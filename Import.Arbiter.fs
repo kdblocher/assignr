@@ -7,40 +7,9 @@ open System.IO
 open System.Text
 open System.Text.RegularExpressions
 open AssignrImport.Core
+open AssignrImport.Util
 
 module Arbiter =
-
-    // --- CSV splitter that handles quotes and "" escapes ---
-    let private splitCsv (line: string) =
-        let res = ResizeArray<string>()
-        let sb = StringBuilder()
-        let mutable i = 0
-        let mutable inQuotes = false
-
-        while i < line.Length do
-            let c = line.[i]
-
-            if inQuotes then
-                if c = '"' then
-                    if i + 1 < line.Length && line.[i + 1] = '"' then
-                        sb.Append('"') |> ignore
-                        i <- i + 1
-                    else
-                        inQuotes <- false
-                else
-                    sb.Append(c) |> ignore
-            else
-                match c with
-                | '"' -> inQuotes <- true
-                | ',' ->
-                    res.Add(sb.ToString())
-                    sb.Clear() |> ignore
-                | _ -> sb.Append(c) |> ignore
-
-            i <- i + 1
-
-        res.Add(sb.ToString())
-        res |> Seq.map (fun s -> s.Trim()) |> Seq.toList
 
     let private parseGameId (s: string) =
         let m = Regex.Match(s, @"^\s*(\d+)")
@@ -201,7 +170,7 @@ module Arbiter =
                 if i >= lines.Length then
                     flush ()
                 else
-                    let cols = splitCsv lines.[i]
+                    let cols = parseCsvLine lines.[i]
 
                     // Skip header rows anywhere in the file
                     if isHeaderCols cols then

@@ -10,8 +10,16 @@ module Ports =
         | AssignMe
         | AssignAll
 
+    type ImportKind = | Arbiter
+
+    type ExportKind =
+        | AssignrApiExport
+        | AssignrCsvExport
+
+    /// Importer path * myName -> generic games
     type Importer = string -> string -> GameInput list
 
+    /// Shape of an existing Assignr game (used for dedupe + exporter decisions)
     type ExistingGame =
         { Id: int
           StartsAt: DateTimeOffset
@@ -20,7 +28,11 @@ module Ports =
           Location: string
           AgeGroup: string }
 
-    type Exporter =
-        { FetchExisting: unit -> ExistingGame list
-          IsDuplicate: ExistingGame -> GameInstance -> bool
-          Create: GameInstance -> int }
+    /// The pipeline will compute this for exporters (always dedupbed via Assignr API).
+    type PlannedExport =
+        { Instance: GameInstance
+          Existing: ExistingGame option
+          Assigned: (Role * string) list }
+
+    /// Unified exporter interface (API or CSV)
+    type Exporter = { Execute: PlannedExport list -> unit }

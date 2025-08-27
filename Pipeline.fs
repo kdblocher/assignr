@@ -1,17 +1,62 @@
+// Pipeline.fs
 namespace AssignrImport
 
 open System
+open System.Net.Http
 open AssignrImport.Log
-open AssignrImport.Core
 open AssignrImport.Ports
-open AssignrImport.Http
 open AssignrImport.Import
 open AssignrImport.Export
 open AssignrImport.Transform
+open AssignrImport.Http
 
 module Pipeline =
 
+    let private decideAssignments (cli: Cli.CliArgs) (inst: Core.GameInstance) : (Core.Role * string) list =
+        let distinct = inst.Officials |> List.map (fun o -> o.Name.Trim()) |> List.distinct
+        let uniqueCount = distinct.Length
+
+        match cli.assignments with
+        | AssignNone -> []
+        | AssignMe ->
+            match inst.Officials |> List.tryFind (fun o -> Util.eqi o.Name cli.myName) with
+            | None -> []
+            | Some me ->
+                match uniqueCount, inst.AgeGroup, me.Role with
+                // If exactly 2 officials total -> I work every instance
+                | 2, _, _ -> [ (me.Role, cli.myName) ]
+                // If >=3: AR works JV; R works Varsity
+                | _, Core.AgeGroup.JV, Core.Role.AssistantReferee -> [ (Core.Role.AssistantReferee, cli.myName) ]
+                | _, Core.AgeGroup.Varsity, Core.Role.Referee -> [ (Core.Role.Referee, cli.myName) ]
+                | _ -> []
+        | AssignAll ->
+            match inst.AgeGroup, uniqueCount with
+            | Core.AgeGroup.JV, n when n >= 3 ->
+                // Assistants only on JV when 3+ officials
+                inst.Officials
+                |> List.choose (fun o ->
+                    match o.Role with
+                    | Core.Role.AssistantReferee -> Some(Core.Role.AssistantReferee, o.Name)
+                    | _ -> None)
+            | _ ->
+                // Otherwise everyone (R first will be enforced by CSV exporter ordering)
+                inst.Officials |> List.map (fun o -> (o.Role, o.Name))
+
     let run (cli: Cli.CliArgs) =
+        // 1) Import
+        let importer: Ports.Importer =
+            match cli.importKind with
+            | ImportKind.Arbiter -> Import.Arbiter.read
+
+        let raw = importer cli.importPath cli.myName
+        Log.info "Loaded %d fixtures from %A" raw.Length cli.importKind
+
+        let instances =
+            raw
+            |> List.collect Transform.expand
+            |> List.sortBy (fun g -> g.StartLocal, g.Venue, g.Home, g.Away)
+
+        // 2) Always dedupe via Assignr API
         let tz = TimeZoneInfo.FindSystemTimeZoneById(cli.tzId)
 
         let token =
@@ -21,13 +66,20 @@ module Pipeline =
 
         use http = Http.mkClient token
 
+        // Resolve league id to narrow search
         let leagueIdOpt =
-            Export.Assignr.resolveLeagueIdByName http cli.siteId cli.leagueName
+            Api.Assignr.resolveLeagueIdByName http cli.siteId cli.leagueName
             |> Async.AwaitTask
+            |> Async.Catch
             |> Async.RunSynchronously
+            |> function
+                | Choice1Of2 v -> v
+                | Choice2Of2 _ ->
+                    Log.warn "Could not resolve league id for '%s'; dedupe will scan all games" cli.leagueName
+                    None
 
         let existing =
-            Export.Assignr.fetchAllGames http cli.siteId leagueIdOpt
+            Api.Assignr.fetchAllGames http cli.siteId leagueIdOpt
             |> Async.AwaitTask
             |> Async.RunSynchronously
 
@@ -38,54 +90,27 @@ module Pipeline =
              | Some lid -> $" (league_id={lid})"
              | None -> "")
 
+        // 3) Build planned exports using shared predicate
+        let planned: Ports.PlannedExport list =
+            instances
+            |> List.map (fun inst ->
+                let key = Dedupe.canon tz inst
+
+                let ex =
+                    existing
+                    |> List.tryFind (fun e ->
+                        Dedupe.matches key e.StartsAt e.HomeTeam e.AwayTeam e.Location e.AgeGroup)
+
+                let assigned = decideAssignments cli inst
+
+                { Ports.PlannedExport.Instance = inst
+                  Existing = ex
+                  Assigned = assigned })
+
+        // 4) Choose exporter and execute
         let exporter: Ports.Exporter =
-            { FetchExisting = (fun () -> existing)
-              IsDuplicate = Export.Assignr.isDuplicate tz
-              Create =
-                Export.Assignr.createGame http cli.siteId cli.leagueName
-                >> Async.AwaitTask
-                >> Async.RunSynchronously }
+            match cli.exportKind with
+            | AssignrApiExport -> Assignr.mkApiExporter cli http
+            | AssignrCsvExport -> AssignrCsv.mkCsvExporter cli
 
-        let importer: Ports.Importer =
-            match cli.importKind.ToLowerInvariant() with
-            | "arbiter" -> Import.Arbiter.read
-            | x -> failwithf "Unknown importer '%s'" x
-
-        let raw = importer cli.importPath cli.myName
-        Log.info "Loaded %d fixtures from %s" raw.Length cli.importKind
-
-        raw
-        |> List.collect Transform.expand
-        |> List.sortBy (fun g -> g.StartLocal, g.Venue, g.Home, g.Away)
-        |> List.iteri (fun idx inst ->
-            Log.info
-                "Fixture[%d]: %s %s %s League=%s Home=%s Away=%s Venue=%s AgeGroup=%s"
-                idx
-                (inst.ID |> Option.defaultValue "<none>")
-                (inst.StartLocal.ToString("yyyy-MM-dd"))
-                (inst.StartLocal.ToString("HH:mm"))
-                cli.leagueName
-                inst.Home
-                inst.Away
-                inst.Venue
-                (Core.AgeGroup.toAssignrName inst.AgeGroup)
-
-            let dup =
-                exporter.FetchExisting() |> List.tryFind (fun g -> exporter.IsDuplicate g inst)
-
-            match dup with
-            | Some gExisting ->
-                Log.info
-                    "  -> SKIP create (duplicate): gameId=%d start=%s home='%s' away='%s' venue='%s' age_group='%s'"
-                    gExisting.Id
-                    (gExisting.StartsAt.ToString("o"))
-                    gExisting.HomeTeam
-                    gExisting.AwayTeam
-                    gExisting.Location
-                    gExisting.AgeGroup
-            | None ->
-                if cli.dryRun then
-                    Log.info "  -> DRY-RUN create"
-                else
-                    let newId = exporter.Create inst
-                    Log.info "  -> created gameId=%d" newId)
+        exporter.Execute planned

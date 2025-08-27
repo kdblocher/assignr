@@ -15,8 +15,9 @@ dotnet run \
   --client-secret="$ASSIGNR_CLIENT_SECRET" \
   --import="../Downloads/Schedule.txt" \
   --import-kind=arbiter \
+  --export-kind=assignr-csv \
   --site-id=24586 \
   --league-name="IHSA" \
-  --assignments=none \
+  --assignments=me \
   --my-name="Kyle Blocher" \
   --tz=America/Chicago

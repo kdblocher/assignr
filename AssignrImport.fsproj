@@ -15,7 +15,10 @@
     <Compile Include="Cli.fs" />
     <Compile Include="Http.fs" />
     <Compile Include="Import.Arbiter.fs" />
+    <Compile Include="Dedupe.fs" />
+    <Compile Include="AssignrApi.fs" />
     <Compile Include="Export.Assignr.fs" />
+    <Compile Include="Export.AssignrCsv.fs" />
     <Compile Include="Transform.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Program.fs" />

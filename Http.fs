@@ -89,3 +89,25 @@ module Http =
 
             return body
         }
+
+    let putJson (http: HttpClient) (relUrl: string) (payload: string) =
+        task {
+            Log.info "PUT %s\nPayload: %s" relUrl payload
+
+            use content =
+                new StringContent(payload, System.Text.Encoding.UTF8, "application/json")
+
+            use! resp = http.PutAsync(relUrl, content)
+            let! body = resp.Content.ReadAsStringAsync()
+
+            if not resp.IsSuccessStatusCode then
+                Log.error
+                    "PUT %s failed %d: %s"
+                    relUrl
+                    (int resp.StatusCode)
+                    (if body.Length > 800 then body[..800] + "..." else body)
+
+                failwithf "PUT failed %d" (int resp.StatusCode)
+
+            return body
+        }

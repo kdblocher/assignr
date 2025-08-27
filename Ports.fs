@@ -13,6 +13,7 @@ module Ports =
     type ImportKind =
         | Arbiter
         | GameOfficials
+        | GotSport
 
     type ExportKind =
         | AssignrApiExport

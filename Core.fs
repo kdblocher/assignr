@@ -88,26 +88,22 @@ module Core =
                 else
                     Unknown
 
-    type GameInput =
+    type GameDetails =
         { ID: string
           Venue: string
           SubVenue: string
           Date: DateTime
-          AgeSequence: AgeGroup list
           Gender: Gender
           Home: string
           Away: string
-          Notes: string
+          Notes: string }
+
+    type GameInput =
+        { Details: GameDetails
+          AgeSequence: AgeGroup list
           Officials: (Role * string) list }
 
     type GameInstance =
-        { ID: string
-          Venue: string
-          SubVenue: string
-          Date: DateTime
+        { Details: GameDetails
           AgeGroup: AgeGroup
-          Gender: Gender
-          Home: string
-          Away: string
-          Notes: string
           Pattern: Pattern }

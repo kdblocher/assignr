@@ -29,10 +29,11 @@ module GameOfficials =
     /// Any venue containing "Soccer Planet" is explicitly Solo (hard rule).
     let expand (_cli: CliArgs) (g: GameInput) : GameInstance list =
         let isSoccerPlanet =
-            if String.IsNullOrWhiteSpace g.Venue then
+            if String.IsNullOrWhiteSpace g.Details.Venue then
                 false
             else
-                g.Venue.IndexOf("soccer planet", StringComparison.OrdinalIgnoreCase) >= 0
+                g.Details.Venue.IndexOf("soccer planet", StringComparison.OrdinalIgnoreCase)
+                >= 0
 
         let pattern =
             if isSoccerPlanet then
@@ -41,15 +42,8 @@ module GameOfficials =
                 Pattern.Triple("", "", "")
 
         let inst =
-            { ID = g.ID
-              Date = g.Date
-              Venue = g.Venue
-              SubVenue = g.SubVenue
-              Home = g.Home
-              Away = g.Away
+            { Details = g.Details
               AgeGroup = g.AgeSequence.[0]
-              Notes = g.Notes
-              Gender = g.Gender
               Pattern = pattern }
 
         [ inst ]

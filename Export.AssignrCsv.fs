@@ -56,6 +56,7 @@ module AssignrCsv =
     // Build one row as a dictionary<string,string>, based on a PlannedExport item
     let private buildRow (leagueName: String) (p: PlannedExport) : Dictionary<string, string> =
         let inst = p.Instance
+        let details = inst.Details
 
         let toDateTimeStr (date: DateTime) format =
             date.ToString(format, Globalization.CultureInfo("en-US"))
@@ -63,18 +64,18 @@ module AssignrCsv =
         let a1, a2, a3 = Pattern.toCsvTriplet inst.Pattern
 
         let row = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        row.["Game ID"] <- inst.ID
-        row.["Date"] <- toDateTimeStr inst.Date "MMM d yyyy"
-        row.["Time"] <- toDateTimeStr inst.Date "h:mm tt"
-        row.["Venue"] <- inst.Venue
-        row.["Sub-Venue"] <- inst.SubVenue
+        row.["Game ID"] <- details.ID
+        row.["Date"] <- toDateTimeStr details.Date "MMM d yyyy"
+        row.["Time"] <- toDateTimeStr details.Date "h:mm tt"
+        row.["Venue"] <- details.Venue
+        row.["Sub-Venue"] <- details.SubVenue
         row.["Age Group"] <- AgeGroup.toString inst.AgeGroup
-        row.["Gender"] <- Gender.toString inst.Gender
-        row.["Home Team"] <- inst.Home
-        row.["Away Team"] <- inst.Away
+        row.["Gender"] <- Gender.toString details.Gender
+        row.["Home Team"] <- details.Home
+        row.["Away Team"] <- details.Away
         row.["League"] <- leagueName
         row.["Pattern"] <- Pattern.toAssignrName inst.Pattern
-        row.["Notes"] <- inst.Notes
+        row.["Notes"] <- details.Notes
         row.["Assigned Official 1"] <- a1
         row.["Assigned Official 2"] <- a2
         row.["Assigned Official 3"] <- a3

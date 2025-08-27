@@ -127,21 +127,17 @@ module Arbiter =
             let basePat = basePattern age g.Officials
             let pat = applyAssignmentMode cli.assignments cli.myName g.Officials age basePat
 
-            { ID = suffix g.ID age
-              Date = date
-              Venue = g.Venue
-              SubVenue = g.SubVenue
-              Home = g.Home
-              Away = g.Away
+            { Details =
+                { g.Details with
+                    ID = suffix g.Details.ID age
+                    Date = date }
               AgeGroup = age
-              Notes = g.Notes
-              Gender = g.Gender
               Pattern = pat }
 
         match g.AgeSequence with
         | a1 :: a2 :: _ ->
-            let first = make a1 g.Date
-            let second = make a2 (g.Date.AddMinutes(float (minutesFor a1)))
+            let first = make a1 g.Details.Date
+            let second = make a2 (g.Details.Date.AddMinutes(float (minutesFor a1)))
             [ first; second ]
-        | a1 :: _ -> [ make a1 g.Date ]
+        | a1 :: _ -> [ make a1 g.Details.Date ]
         | [] -> failwith "Empty age sequence"

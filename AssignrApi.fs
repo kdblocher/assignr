@@ -167,17 +167,19 @@ module Assignr =
 
     // ---------- Create game ----------
     let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =
+        let details = inst.Details
+
         let payload: CreateGame =
             { league_name = leagueName
-              home_team_name = inst.Home
-              away_team_name = inst.Away
-              venue_name = inst.Venue
-              localized_date = Util.localizedDate inst.Date
-              localized_time = Util.localizedTime inst.Date
+              home_team_name = details.Home
+              away_team_name = details.Away
+              venue_name = details.Venue
+              localized_date = Util.localizedDate details.Date
+              localized_time = Util.localizedTime details.Date
               age_group_name = Core.AgeGroup.toString inst.AgeGroup
               pattern = "Diagonal (3)"
               published = false
-              notes = inst.Notes }
+              notes = details.Notes }
 
         let body = JsonSerializer.Serialize(payload, Http.jsonOptions)
 

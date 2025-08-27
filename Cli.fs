@@ -31,6 +31,7 @@ module Cli =
         match s.Trim().ToLowerInvariant() with
         | "arbiter" -> ImportKind.Arbiter
         | "gameofficials" -> ImportKind.GameOfficials
+        | "gotsport" -> ImportKind.GotSport
         | x -> failwithf "Unknown --import-kind '%s'" x
 
     let private parseExportKind (s: string) =

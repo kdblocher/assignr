@@ -16,12 +16,14 @@
     <Compile Include="Http.fs" />
     <Compile Include="Import.Arbiter.fs" />
     <Compile Include="Import.GameOfficials.fs" />
+    <Compile Include="Import.GotSport.fs" />
     <Compile Include="Dedupe.fs" />
     <Compile Include="AssignrApi.fs" />
     <Compile Include="Export.Assignr.fs" />
     <Compile Include="Export.AssignrCsv.fs" />
     <Compile Include="Transform.Arbiter.fs" />
     <Compile Include="Transform.GameOfficials.fs" />
+    <Compile Include="Transform.GotSport.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

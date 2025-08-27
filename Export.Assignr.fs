@@ -12,14 +12,15 @@ module Assignr =
             fun planned ->
                 for p in planned do
                     let inst = p.Instance
+                    let details = inst.Details
 
                     Log.info
                         "Game: %s %s | %s vs %s @ %s | %s"
-                        (inst.Date.ToString("yyyy-MM-dd"))
-                        (inst.Date.ToString("h:mm tt"))
-                        inst.Home
-                        inst.Away
-                        inst.Venue
+                        (details.Date.ToString("yyyy-MM-dd"))
+                        (details.Date.ToString("h:mm tt"))
+                        details.Home
+                        details.Away
+                        details.Venue
                         (Core.AgeGroup.toString inst.AgeGroup)
 
 

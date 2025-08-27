@@ -118,16 +118,17 @@ module GameOfficials =
                         | Some d, Some t ->
                             acc <-
                                 acc
-                                @ [ { ID = r.GameNumber
-                                      Date = d.Date + t
-                                      Venue = r.Location
-                                      SubVenue = r.Resource
-                                      Home = r.Home
-                                      Away = r.Away
-                                      Gender = genderOf r.GenderText
+                                @ [ { Details =
+                                        { ID = r.GameNumber
+                                          Date = d.Date + t
+                                          Venue = r.Location
+                                          SubVenue = r.Resource
+                                          Home = r.Home
+                                          Away = r.Away
+                                          Gender = genderOf r.GenderText
+                                          Notes = "" }
                                       // GameOfficials doesn’t imply a split (always single instance)
                                       AgeSequence = [ AgeGroup.Over30 ] // keep type happy; no split downstream
-                                      Notes = ""
                                       Officials = [] // no crew in this export
                                     } ]
                         | _ -> ()

@@ -16,10 +16,12 @@ module Dedupe =
         if String.IsNullOrWhiteSpace s then None else Some(s.Trim())
 
     let canon (tz: TimeZoneInfo) (g: GameInstance) : Canon =
-        { StartsAtUtc = Util.toUtc tz g.Date
-          Home = g.Home.Trim()
-          Away = g.Away.Trim()
-          VenueOpt = normOpt g.Venue
+        let details = g.Details
+
+        { StartsAtUtc = Util.toUtc tz details.Date
+          Home = details.Home.Trim()
+          Away = details.Away.Trim()
+          VenueOpt = normOpt details.Venue
           AgeOpt = Core.AgeGroup.toString g.AgeGroup |> normOpt }
 
     /// Compare pipeline's canonical game with an Assignr existing row

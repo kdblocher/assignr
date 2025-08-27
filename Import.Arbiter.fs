@@ -122,29 +122,6 @@ module Arbiter =
 
             gender, levels
 
-    type private Pending =
-        { ID: string
-          Date: DateTime
-          Venue: string
-          Home: string
-          Away: string
-          Gender: Gender
-          AgeSequence: AgeGroup list
-          Notes: string
-          Officials: (Role * string) list }
-
-    let private toGameInput (p: Pending) : GameInput =
-        { ID = p.ID
-          Date = p.Date
-          Venue = p.Venue
-          SubVenue = ""
-          Home = p.Home
-          Away = p.Away
-          AgeSequence = p.AgeSequence
-          Notes = p.Notes
-          Officials = p.Officials
-          Gender = p.Gender }
-
     /// Public: parse Arbiter TXT into a list of GameInput (fully structured, no string hacks).
     /// Signature matches Ports.Importer: path -> myName (unused here) -> list
     // 3) In read(), simplify the start index and guard the row matching with the helpers
@@ -157,12 +134,12 @@ module Arbiter =
         else
 
             let mutable acc: GameInput list = []
-            let mutable cur: Pending option = None
+            let mutable cur: GameInput option = None
 
             let flush () =
                 match cur with
                 | Some p ->
-                    acc <- acc @ [ toGameInput p ]
+                    acc <- acc @ [ p ]
                     cur <- None
                 | None -> ()
 
@@ -186,15 +163,16 @@ module Arbiter =
 
                                 cur <-
                                     Some
-                                        { ID = parseGameId gameIdRaw
-
-                                          Date = dt
-                                          Venue = site
-                                          Home = home
-                                          Away = away
-                                          Gender = gender
+                                        { Details =
+                                            { ID = parseGameId gameIdRaw
+                                              Date = dt
+                                              Venue = site
+                                              SubVenue = ""
+                                              Home = home
+                                              Away = away
+                                              Gender = gender
+                                              Notes = "" }
                                           AgeSequence = ages
-                                          Notes = ""
                                           Officials = [] }
 
                                 loop (i + 1)

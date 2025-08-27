@@ -22,6 +22,18 @@ module Pipeline =
             match cli.importKind with
             | ImportKind.Arbiter -> raw |> List.collect (Transform.Arbiter.expand cli)
 
+        let instances =
+            if cli.includeUnassigned then
+                instances
+            else
+                let kept =
+                    instances |> List.filter (fun inst -> not (Core.Pattern.isEmpty inst.Pattern))
+
+                if kept.Length <> instances.Length then
+                    Log.info "Filtered out %d unassigned instance(s)" (instances.Length - kept.Length)
+
+                kept
+
         // 3) Dedupe via Assignr API (unchanged)
         let tz = TimeZoneInfo.FindSystemTimeZoneById(cli.tzId)
 

@@ -25,6 +25,13 @@ module Core =
         | Triple of string * string * string
 
     module Pattern =
+        let private isBlank (s: string) = System.String.IsNullOrWhiteSpace s
+
+        let isEmpty =
+            function
+            | Dual(a, b) -> isBlank a && isBlank b
+            | Triple(a, b, c) -> isBlank a && isBlank b && isBlank c
+
         let toAssignrName =
             function
             | Dual _ -> "Dual"

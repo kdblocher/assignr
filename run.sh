@@ -19,5 +19,6 @@ dotnet run \
   --site-id=24586 \
   --league-name="IHSA" \
   --assignments=me \
+  --include-unassigned=false \
   --my-name="Kyle Blocher" \
   --tz=America/Chicago

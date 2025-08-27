@@ -11,6 +11,7 @@ module Cli =
           tzId: string
           dryRun: bool
           assignments: AssignMode
+          includeUnassigned: bool
           myName: string
           clientId: string
           clientSecret: string
@@ -72,6 +73,10 @@ module Cli =
             lookOpt "--assignments"
             |> Option.map parseAssignMode
             |> Option.defaultValue AssignMode.AssignNone
+          includeUnassigned =
+            lookOpt "--include-unassigned"
+            |> Option.map (fun v -> v.ToLowerInvariant() = "true")
+            |> Option.defaultValue true
           myName = req "my-name"
           clientId = envOr "client-id" "ASSIGNR_CLIENT_ID"
           clientSecret = envOr "client-secret" "ASSIGNR_CLIENT_SECRET"

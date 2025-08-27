@@ -15,8 +15,8 @@ module Assignr =
 
                     Log.info
                         "Game: %s %s | %s vs %s @ %s | %s"
-                        (inst.StartLocal.ToString("yyyy-MM-dd"))
-                        (inst.StartLocal.ToString("h:mm tt"))
+                        (inst.Date.ToString("yyyy-MM-dd"))
+                        (inst.Date.ToString("h:mm tt"))
                         inst.Home
                         inst.Away
                         inst.Venue
@@ -43,11 +43,4 @@ module Assignr =
                                 |> Async.AwaitTask
                                 |> Async.RunSynchronously
 
-                            Log.info "  -> created gameId=%d" newId
-
-                    match p.Assigned with
-                    | _ :: _ ->
-                        Log.warn
-                            "  -> assignments provided (%d) — API exporter ignores for now (TODO)"
-                            p.Assigned.Length
-                    | [] -> () }
+                            Log.info "  -> created gameId=%d" newId }

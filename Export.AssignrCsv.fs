@@ -102,57 +102,29 @@ module AssignrCsv =
     let private buildRow (cli: CliArgs) (p: PlannedExport) : Dictionary<string, string> =
         let inst = p.Instance
 
-        let dateStr =
-            inst.StartLocal.ToString("MMM d yyyy", Globalization.CultureInfo("en-US"))
+        let dateStr = inst.Date.ToString("MMM d yyyy", Globalization.CultureInfo("en-US"))
 
-        let timeStr =
-            inst.StartLocal.ToString("h:mm tt", Globalization.CultureInfo("en-US"))
+        let timeStr = inst.Date.ToString("h:mm tt", Globalization.CultureInfo("en-US"))
 
         let age = AgeGroup.toAssignrName inst.AgeGroup
 
-        // Assigned officials: Ref in slot 1, ARs in slots 2/3
-        let refs =
-            p.Assigned
-            |> List.choose (fun (r, n) ->
-                match r with
-                | Role.Referee -> Some n
-                | _ -> None)
-
-        let ars =
-            p.Assigned
-            |> List.choose (fun (r, n) ->
-                match r with
-                | Role.AssistantReferee -> Some n
-                | _ -> None)
-
-        let a1 = refs |> List.tryHead |> Option.defaultValue ""
-        let a2 = ars |> List.tryHead |> Option.defaultValue ""
-
-        let a3 =
-            match ars with
-            | _ :: second :: _ -> second
-            | _ -> ""
+        let a1, a2, a3 = Core.Pattern.toCsvTriplet inst.Pattern
 
         // --- NEW: infer gender from names/notes
         let gender = inferGenderFrom [ inst.Home; inst.Away; inst.Notes ]
 
         let row = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        row.["Game ID"] <- inst.ID |> Option.defaultValue ""
+        row.["Game ID"] <- inst.ID
         row.["Date"] <- dateStr
         row.["Time"] <- timeStr
         row.["Venue"] <- inst.Venue
-        row.["Sub-Venue"] <- ""
         row.["Age Group"] <- age
-        row.["Gender"] <- gender // <— now inferred
+        row.["Gender"] <- gender
         row.["Home Team"] <- inst.Home
         row.["Away Team"] <- inst.Away
         row.["League"] <- cli.leagueName
-        row.["Game Type"] <- ""
-        row.["Pattern"] <- "Diagonal (3)"
-        row.["Paid By"] <- ""
-        row.["Assignor Name"] <- ""
+        row.["Pattern"] <- Core.Pattern.toAssignrName inst.Pattern
         row.["Notes"] <- inst.Notes
-        row.["Assignor Notes"] <- ""
         row.["Assigned Official 1"] <- a1
         row.["Assigned Official 2"] <- a2
         row.["Assigned Official 3"] <- a3

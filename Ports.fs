@@ -31,8 +31,7 @@ module Ports =
     /// The pipeline will compute this for exporters (always dedupbed via Assignr API).
     type PlannedExport =
         { Instance: GameInstance
-          Existing: ExistingGame option
-          Assigned: (Role * string) list }
+          Existing: ExistingGame option }
 
     /// Unified exporter interface (API or CSV)
     type Exporter = { Execute: PlannedExport list -> unit }

@@ -16,7 +16,7 @@ module Dedupe =
         if String.IsNullOrWhiteSpace s then None else Some(s.Trim())
 
     let canon (tz: TimeZoneInfo) (g: GameInstance) : Canon =
-        { StartsAtUtc = Util.toUtc tz g.StartLocal
+        { StartsAtUtc = Util.toUtc tz g.Date
           Home = g.Home.Trim()
           Away = g.Away.Trim()
           VenueOpt = normOpt g.Venue

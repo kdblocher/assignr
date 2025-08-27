@@ -19,7 +19,7 @@
     <Compile Include="AssignrApi.fs" />
     <Compile Include="Export.Assignr.fs" />
     <Compile Include="Export.AssignrCsv.fs" />
-    <Compile Include="Transform.fs" />
+    <Compile Include="Transform.Arbiter.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

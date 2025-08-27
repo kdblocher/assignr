@@ -20,41 +20,74 @@ module Core =
 
     type Official = { Name: string; Role: Role }
 
+    type Pattern =
+        | Dual of string * string
+        | Triple of string * string * string
+
+    module Pattern =
+        let toAssignrName =
+            function
+            | Dual _ -> "Dual"
+            | Triple _ -> "Diagonal (3)"
+
+        let toCsvTriplet =
+            function
+            | Dual(a, b) -> a, b, "" // fill 1,2
+            | Triple(a, b, c) -> a, b, c // fill 1,2,3
+
     type AgeGroup =
         | Varsity
         | JV
-        | Freshman
-        | Sophomore
-        | U of int
-        | Other of string
 
     module AgeGroup =
         let toAssignrName =
             function
             | Varsity -> "Varsity"
             | JV -> "JV"
-            | Freshman -> "Freshman"
-            | Sophomore -> "Sophomore"
-            | U n -> sprintf "U%d" n
-            | Other s -> s
+
+    type Gender =
+        | Boys
+        | Girls
+        | Unknown
+
+    module Gender =
+        let toString =
+            function
+            | Boys -> "Boys"
+            | Girls -> "Girls"
+            | Unknown -> ""
+
+        let ofText (s: string) =
+            if String.IsNullOrWhiteSpace s then
+                Unknown
+            else
+                let t = s.Trim()
+
+                if t.StartsWith("Boys", StringComparison.OrdinalIgnoreCase) then
+                    Boys
+                elif t.StartsWith("Girls", StringComparison.OrdinalIgnoreCase) then
+                    Girls
+                else
+                    Unknown
 
     type GameInput =
-        { ID: string option
-          LeagueOpt: string option
+        { ID: string
           Venue: string
-          StartLocal: DateTime
+          Date: DateTime
+          AgeSequence: AgeGroup list
+          Gender: Gender
           Home: string
           Away: string
           Notes: string
-          Competition: string option
-          Officials: Official list }
+          Officials: (Role * string) list }
 
     type GameInstance =
-        { ID: string option
+        { ID: string
           Venue: string
-          StartLocal: DateTime
+          Date: DateTime
+          AgeGroup: AgeGroup
+          Gender: Gender
           Home: string
           Away: string
           Notes: string
-          AgeGroup: AgeGroup
-          Officials: Official list }
+          Pattern: Pattern }

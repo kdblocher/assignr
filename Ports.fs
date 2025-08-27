@@ -10,7 +10,9 @@ module Ports =
         | AssignMe
         | AssignAll
 
-    type ImportKind = | Arbiter
+    type ImportKind =
+        | Arbiter
+        | GameOfficials
 
     type ExportKind =
         | AssignrApiExport

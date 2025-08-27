@@ -30,7 +30,8 @@ module Cli =
     let private parseImportKind (s: string) =
         match s.Trim().ToLowerInvariant() with
         | "arbiter" -> ImportKind.Arbiter
-        | x -> failwithf "Unknown --import-kind=%s (use arbiter)" x
+        | "gameofficials" -> ImportKind.GameOfficials
+        | x -> failwithf "Unknown --import-kind '%s'" x
 
     let private parseExportKind (s: string) =
         match s.Trim().ToLowerInvariant() with

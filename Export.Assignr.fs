@@ -20,7 +20,7 @@ module Assignr =
                         inst.Home
                         inst.Away
                         inst.Venue
-                        (Core.AgeGroup.toAssignrName inst.AgeGroup)
+                        (Core.AgeGroup.toString inst.AgeGroup)
 
 
 

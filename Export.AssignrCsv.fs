@@ -51,79 +51,29 @@ module AssignrCsv =
               "Home Team"
               "Away Team"
               "League"
-              "Pattern"
-              "Assigned Official 1"
-              "Assigned Official 2"
-              "Assigned Official 3" ]
-
-    // --- NEW: gender inference from text -------------------------------------------------
-    // Heuristics:
-    //   - tokens: girls/girl/women/lady/ladies/female -> "Girls"
-    //   - tokens: boys/boy/men/male/gents -> "Boys"
-    //   - youth shorthand: U## G -> Girls, U## B -> Boys
-    //   - standalone G / B tokens (careful, word-bounded)
-    // If both hit (ambiguous), leave empty.
-    let private rxGirls =
-        Regex(
-            @"(?ix)
-            \b(girls?|women|lad(?:y|ies)|female)\b
-            | \bU\d{1,2}\s*G\b
-            | (?<=\bU\d{1,2}\s)G\b
-            | \bG\b
-        ",
-            RegexOptions.Compiled
-        )
-
-    let private rxBoys =
-        Regex(
-            @"(?ix)
-            \b(boys?|men|male|gents?)\b
-            | \bU\d{1,2}\s*B\b
-            | (?<=\bU\d{1,2}\s)B\b
-            | \bB\b
-        ",
-            RegexOptions.Compiled
-        )
-
-    let private inferGenderFrom (texts: string list) =
-        let texts =
-            texts
-            |> List.choose (fun s -> if String.IsNullOrWhiteSpace s then None else Some s)
-
-        let hasGirls = texts |> List.exists rxGirls.IsMatch
-        let hasBoys = texts |> List.exists rxBoys.IsMatch
-
-        match hasGirls, hasBoys with
-        | true, false -> "Girls"
-        | false, true -> "Boys"
-        | _ -> "" // ambiguous or unknown -> empty so the column can be dropped if unused
+              "Pattern" ]
 
     // Build one row as a dictionary<string,string>, based on a PlannedExport item
-    let private buildRow (cli: CliArgs) (p: PlannedExport) : Dictionary<string, string> =
+    let private buildRow (leagueName: String) (p: PlannedExport) : Dictionary<string, string> =
         let inst = p.Instance
 
-        let dateStr = inst.Date.ToString("MMM d yyyy", Globalization.CultureInfo("en-US"))
+        let toDateTimeStr (date: DateTime) format =
+            date.ToString(format, Globalization.CultureInfo("en-US"))
 
-        let timeStr = inst.Date.ToString("h:mm tt", Globalization.CultureInfo("en-US"))
-
-        let age = AgeGroup.toAssignrName inst.AgeGroup
-
-        let a1, a2, a3 = Core.Pattern.toCsvTriplet inst.Pattern
-
-        // --- NEW: infer gender from names/notes
-        let gender = inferGenderFrom [ inst.Home; inst.Away; inst.Notes ]
+        let a1, a2, a3 = Pattern.toCsvTriplet inst.Pattern
 
         let row = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         row.["Game ID"] <- inst.ID
-        row.["Date"] <- dateStr
-        row.["Time"] <- timeStr
+        row.["Date"] <- toDateTimeStr inst.Date "MMM d yyyy"
+        row.["Time"] <- toDateTimeStr inst.Date "h:mm tt"
         row.["Venue"] <- inst.Venue
-        row.["Age Group"] <- age
-        row.["Gender"] <- gender
+        row.["Sub-Venue"] <- inst.SubVenue
+        row.["Age Group"] <- AgeGroup.toString inst.AgeGroup
+        row.["Gender"] <- Gender.toString inst.Gender
         row.["Home Team"] <- inst.Home
         row.["Away Team"] <- inst.Away
-        row.["League"] <- cli.leagueName
-        row.["Pattern"] <- Core.Pattern.toAssignrName inst.Pattern
+        row.["League"] <- leagueName
+        row.["Pattern"] <- Pattern.toAssignrName inst.Pattern
         row.["Notes"] <- inst.Notes
         row.["Assigned Official 1"] <- a1
         row.["Assigned Official 2"] <- a2
@@ -155,7 +105,7 @@ module AssignrCsv =
                                 (ex.StartsAt.ToString("yyyy-MM-dd HH:mm"))
 
                             None
-                        | None -> Some(buildRow cli p))
+                        | None -> Some(buildRow cli.leagueName p))
 
                 if rows.IsEmpty then
                     use sw = new StreamWriter(outPath, false, System.Text.Encoding.UTF8)

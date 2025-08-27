@@ -14,6 +14,7 @@ module Pipeline =
         let importer: Ports.Importer =
             match cli.importKind with
             | ImportKind.Arbiter -> Import.Arbiter.read
+            | ImportKind.GameOfficials -> Import.GameOfficials.read
 
         let raw = importer cli.importPath cli.myName
 
@@ -21,6 +22,7 @@ module Pipeline =
         let instances =
             match cli.importKind with
             | ImportKind.Arbiter -> raw |> List.collect (Transform.Arbiter.expand cli)
+            | ImportKind.GameOfficials -> raw |> List.collect (Transform.GameOfficials.expand cli)
 
         let instances =
             if cli.includeUnassigned then

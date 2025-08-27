@@ -12,6 +12,7 @@ module Arbiter =
         function
         | AgeGroup.Varsity -> 120
         | AgeGroup.JV -> 90
+        | ag -> ag.ToString() |> failwithf "Unsupported age group %s"
 
     let private norm (s: string) =
         if String.IsNullOrWhiteSpace s then
@@ -84,6 +85,7 @@ module Arbiter =
         let maskName a = if eqi a myName then a else ""
 
         match pat with
+        | Pattern.Solo(a) -> Pattern.Solo(maskName a)
         | Pattern.Dual(a, b) -> Pattern.Dual(maskName a, maskName b)
         | Pattern.Triple(a, b, c) -> Pattern.Triple(maskName a, maskName b, maskName c)
 
@@ -98,10 +100,25 @@ module Arbiter =
         match mode with
         | AssignMode.AssignNone -> // blank everything
             match pat with
+            | Pattern.Solo _ -> Pattern.Solo("")
             | Pattern.Dual _ -> Pattern.Dual("", "")
             | Pattern.Triple _ -> Pattern.Triple("", "", "")
         | AssignMode.AssignAll -> pat // keep everyone
         | AssignMode.AssignMe -> keepOnlyMyName myName pat
+
+    let private suffix (id: string) (age: AgeGroup) =
+        if System.String.IsNullOrWhiteSpace id then
+            id
+        else
+            match age with
+            | AgeGroup.Varsity -> id
+            | AgeGroup.JV ->
+                if id.EndsWith("-JV", System.StringComparison.OrdinalIgnoreCase) then
+                    id
+                else
+                    id + "-JV"
+            | ag -> ag.ToString() |> failwithf "Unsupported age group %s"
+
 
     /// Expand a GameInput into 1–2 GameInstances, deciding *both* timing and Pattern(names).
     /// Note: we use cli.assignments and cli.myName here to decide how many names to keep.
@@ -110,9 +127,10 @@ module Arbiter =
             let basePat = basePattern age g.Officials
             let pat = applyAssignmentMode cli.assignments cli.myName g.Officials age basePat
 
-            { ID = g.ID
+            { ID = suffix g.ID age
               Date = date
               Venue = g.Venue
+              SubVenue = g.SubVenue
               Home = g.Home
               Away = g.Away
               AgeGroup = age

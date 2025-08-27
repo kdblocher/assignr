@@ -168,6 +168,7 @@ module Arbiter =
         { ID = p.ID
           Date = p.Date
           Venue = p.Venue
+          SubVenue = ""
           Home = p.Home
           Away = p.Away
           AgeSequence = p.AgeSequence

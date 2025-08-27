@@ -20,7 +20,7 @@ module Dedupe =
           Home = g.Home.Trim()
           Away = g.Away.Trim()
           VenueOpt = normOpt g.Venue
-          AgeOpt = Core.AgeGroup.toAssignrName g.AgeGroup |> normOpt }
+          AgeOpt = Core.AgeGroup.toString g.AgeGroup |> normOpt }
 
     /// Compare pipeline's canonical game with an Assignr existing row
     let matches

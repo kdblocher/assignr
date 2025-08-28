@@ -17,7 +17,7 @@ dotnet run \
   --import-kind=arbiter \
   --export-kind=assignr-csv \
   --site-id=24586 \
-  --league-name="IHSA" \
+  --league="IHSA" \
   --assignments=me \
   --include-unassigned=false \
   --my-name="Kyle Blocher" \

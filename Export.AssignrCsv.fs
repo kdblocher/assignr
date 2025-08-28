@@ -106,7 +106,7 @@ module AssignrCsv =
                                 (ex.Date.ToString("yyyy-MM-dd HH:mm"))
 
                             None
-                        | None -> Some(buildRow cli.leagueName p))
+                        | None -> Some(buildRow cli.league p))
 
                 if rows.IsEmpty then
                     use sw = new StreamWriter(outPath, false, System.Text.Encoding.UTF8)

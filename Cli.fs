@@ -7,7 +7,7 @@ module Cli =
 
     type CliArgs =
         { siteId: string
-          leagueName: string
+          league: string
           tzId: string
           dryRun: bool
           assignments: AssignMode
@@ -72,7 +72,7 @@ module Cli =
                 |> Option.defaultWith (fun () -> failwithf "Missing --%s or %s" name envVar))
 
         { siteId = req "site-id"
-          leagueName = req "league-name"
+          league = req "league"
           tzId = parseStrOpt "tz" |> Option.defaultValue "America/Chicago"
           dryRun = parseBoolOpt "dry-run"
           assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"
@@ -102,7 +102,7 @@ module Cli =
         sprintf
             "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%b dedup=%b myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
             c.siteId
-            c.leagueName
+            c.league
             c.tzId
             c.dryRun
             c.assignments

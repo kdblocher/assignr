@@ -54,7 +54,7 @@ module Pipeline =
         use http = Http.mkClient token
 
         let leagueIdOpt =
-            Api.Assignr.resolveLeagueIdByName http cli.siteId cli.leagueName
+            Api.Assignr.resolveLeagueIdByName http cli.siteId cli.league
             |> Async.AwaitTask
             |> Async.Catch
             |> Async.RunSynchronously

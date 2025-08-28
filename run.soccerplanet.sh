@@ -17,7 +17,7 @@ dotnet run \
   --import-kind=gameofficials \
   --export-kind=assignr-csv \
   --site-id=24586 \
-  --league-name="Soccer Planet" \
+  --league="Soccer Planet" \
   --assignments=me \
   --include-unassigned=true \
   --my-name="Kyle Blocher" \

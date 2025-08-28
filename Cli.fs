@@ -40,43 +40,41 @@ module Cli =
         | "assignr-csv" -> ExportKind.AssignrCsvExport
         | x -> failwithf "Unknown --export-kind=%s (use assignr-api|assignr-csv)" x
 
-    let parse (argv: string[]) : CliArgs =
-        let lookOpt (k: string) =
-            argv
-            |> Array.tryFind (fun a -> a.StartsWith(k + "="))
-            |> Option.bind (fun a ->
-                let v = a.Substring(k.Length + 1)
-                if String.IsNullOrWhiteSpace v then None else Some(v.Trim()))
+    let norm v =
+        if String.IsNullOrWhiteSpace v then None else Some(v.Trim())
 
-        let req name =
-            match lookOpt ("--" + name) with
+    let parse (argv: string array) : CliArgs =
+        let parseOpt (s: string) =
+            argv
+            |> Array.tryFind (fun a -> a.StartsWith("--" + s + "="))
+            |> Option.bind (fun a -> a.Substring(s.Length + 3) |> norm)
+
+        let req s =
+            match parseOpt s with
             | Some v -> v
-            | None -> failwithf "Missing --%s" name
+            | None -> failwithf "Missing --%s" s
 
         let envOr name envVar =
-            match lookOpt ("--" + name) with
-            | Some v -> v.Trim()
-            | None ->
+            parseOpt name
+            |> Option.defaultWith (fun () ->
                 let v = System.Environment.GetEnvironmentVariable envVar
 
-                if String.IsNullOrWhiteSpace v then
-                    failwithf "Missing --%s or %s" name envVar
-
-                v.Trim()
+                norm v
+                |> Option.defaultWith (fun () -> failwithf "Missing --%s or %s" name envVar))
 
         { siteId = req "site-id"
           leagueName = req "league-name"
-          tzId = lookOpt "--tz" |> Option.defaultValue "America/Chicago"
+          tzId = parseOpt "--tz" |> Option.defaultValue "America/Chicago"
           dryRun =
-            lookOpt "--dry-run"
+            parseOpt "dry-run"
             |> Option.map (fun v -> v.ToLowerInvariant() = "true")
             |> Option.defaultValue true
           assignments =
-            lookOpt "--assignments"
+            parseOpt "assignments"
             |> Option.map parseAssignMode
             |> Option.defaultValue AssignMode.AssignNone
           includeUnassigned =
-            lookOpt "--include-unassigned"
+            parseOpt "include-unassigned"
             |> Option.map (fun v -> v.ToLowerInvariant() = "true")
             |> Option.defaultValue true
           myName = req "my-name"
@@ -85,7 +83,7 @@ module Cli =
           importPath = req "import"
           importKind = req "import-kind" |> parseImportKind
           exportKind = req "export-kind" |> parseExportKind
-          csvOutput = lookOpt "--csv-output" }
+          csvOutput = parseOpt "csv-output" }
 
     // ---- pretty CLI logging (with secrets masked) ----
     let private mask (s: string) =
@@ -101,12 +99,13 @@ module Cli =
 
     let toLogString (c: CliArgs) =
         sprintf
-            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
+            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%s myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
             c.siteId
             c.leagueName
             c.tzId
             c.dryRun
             c.assignments
+            (c.includeUnassigned.ToString())
             c.myName
             c.importKind
             c.importPath

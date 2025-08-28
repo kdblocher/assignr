@@ -128,42 +128,64 @@ module Assignr =
         with _ ->
             None
 
+    /// Recursively fetch all games by incrementing ?page=N manually (no _links.next).
     let fetchAllGames (http: HttpClient) (siteId: string) (leagueId: int option) =
-        task {
-            let mutable url =
-                match leagueId with
-                | Some lid -> sprintf "sites/%s/games?search[league_id]=%d&limit=50" siteId lid
-                | None -> sprintf "sites/%s/games?limit=50" siteId
+        let limit = 50
 
-            let mutable acc: Ports.ExistingGame list = []
-            let mutable keepGoing = true
+        let baseQuery =
+            match leagueId with
+            | Some lid -> sprintf "sites/%s/games?search[league_id]=%d&limit=%d" siteId lid limit
+            | None -> sprintf "sites/%s/games?limit=%d" siteId limit
 
-            while keepGoing do
-                let! doc = getJson http url
-                let root = doc.RootElement
+        // tiny helpers for reading ints out of JSON
+        let tryGetInt (el: JsonElement) (name: string) =
+            match tryProp el name with
+            | Some v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())
+            | _ -> None
 
-                let items =
-                    match tryProp root "_embedded" with
-                    | Some emb when emb.TryGetProperty("games") |> fst ->
-                        emb.GetProperty("games").EnumerateArray()
-                        |> Seq.choose parseExistingGame
-                        |> Seq.toList
-                    | _ -> []
+        let rec loop (page: int) (acc: Ports.ExistingGame list) =
+            task {
+                let url = sprintf "%s&page=%d" baseQuery page
 
-                acc <- acc @ items
+                try
+                    let! doc = getJson http url
+                    let root = doc.RootElement
 
-                let nextHref =
-                    match tryProp root "_links" with
-                    | Some lnks when lnks.TryGetProperty("next") |> fst ->
-                        Some(lnks.GetProperty("next").GetProperty("href").GetString())
-                    | _ -> None
+                    // Current page items
+                    let items =
+                        match tryProp root "_embedded" with
+                        | Some emb when emb.TryGetProperty("games") |> fst ->
+                            emb.GetProperty("games").EnumerateArray()
+                            |> Seq.choose parseExistingGame
+                            |> Seq.toList
+                        | _ -> []
 
-                match nextHref with
-                | Some u -> url <- u
-                | None -> keepGoing <- false
+                    let acc' = acc @ items
 
-            return acc
-        }
+                    // Decide if we're done:
+                    // 1) page metadata present and current_page >= pages
+                    // 2) fewer than 'limit' items returned
+                    let doneByMeta =
+                        match tryProp root "page" with
+                        | Some pg ->
+                            match tryGetInt pg "current_page", tryGetInt pg "pages" with
+                            | Some cur, Some total when total > 0 -> cur >= total
+                            | _ -> false
+                        | None -> false
+
+                    let doneByCount = items.Length < limit
+
+                    if doneByMeta || doneByCount then
+                        return acc'
+                    else
+                        return! loop (page + 1) acc'
+                with
+                // Some tenants return 404 when you ask for page beyond last → treat as end
+                | ex when ex.Message.Contains(" 404") ->
+                    return acc
+            }
+
+        loop 1 []
 
     // ---------- Create game ----------
     let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =

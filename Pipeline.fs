@@ -75,7 +75,11 @@ module Pipeline =
                 let key = Dedupe.canon tz inst.Details
 
                 { Instance = inst
-                  Existing = existing |> List.tryFind (Dedupe.matches key) })
+                  Existing =
+                    if not cli.dedup then
+                        None
+                    else
+                        existing |> List.tryFind (Dedupe.matches key) })
 
         // 5) Export
         let exporter: Ports.Exporter =

@@ -12,6 +12,7 @@ module Cli =
           dryRun: bool
           assignments: AssignMode
           includeUnassigned: bool
+          dedup: bool
           myName: string
           clientId: string
           clientSecret: string
@@ -43,19 +44,27 @@ module Cli =
     let norm v =
         if String.IsNullOrWhiteSpace v then None else Some(v.Trim())
 
-    let parse (argv: string array) : CliArgs =
-        let parseOpt (s: string) =
-            argv
-            |> Array.tryFind (fun a -> a.StartsWith("--" + s + "="))
-            |> Option.bind (fun a -> a.Substring(s.Length + 3) |> norm)
+    let private parseStrOpt (opt: string) =
+        Array.tryFind (fun (arg: string) -> arg.StartsWith("--" + opt + "="))
+        >> Option.bind (fun a -> a.Substring(opt.Length + 3) |> norm)
 
-        let req s =
-            match parseOpt s with
+    let private parseOpt parser dv opt =
+        parseStrOpt opt >> Option.map parser >> Option.defaultValue dv
+
+    let private parseBoolOpt = parseOpt (fun v -> v.ToLowerInvariant() = "true") true
+
+    let parse (argv: string array) : CliArgs =
+        let parseStrOpt arg = parseStrOpt arg argv
+        let parseBoolOpt arg = parseBoolOpt arg argv
+        let parseOpt parser dv arg = parseOpt parser dv arg argv
+
+        let req arg =
+            match parseStrOpt arg with
             | Some v -> v
-            | None -> failwithf "Missing --%s" s
+            | None -> failwithf "Missing --%s" arg
 
         let envOr name envVar =
-            parseOpt name
+            parseStrOpt name
             |> Option.defaultWith (fun () ->
                 let v = System.Environment.GetEnvironmentVariable envVar
 
@@ -64,26 +73,18 @@ module Cli =
 
         { siteId = req "site-id"
           leagueName = req "league-name"
-          tzId = parseOpt "--tz" |> Option.defaultValue "America/Chicago"
-          dryRun =
-            parseOpt "dry-run"
-            |> Option.map (fun v -> v.ToLowerInvariant() = "true")
-            |> Option.defaultValue true
-          assignments =
-            parseOpt "assignments"
-            |> Option.map parseAssignMode
-            |> Option.defaultValue AssignMode.AssignNone
-          includeUnassigned =
-            parseOpt "include-unassigned"
-            |> Option.map (fun v -> v.ToLowerInvariant() = "true")
-            |> Option.defaultValue true
+          tzId = parseStrOpt "tz" |> Option.defaultValue "America/Chicago"
+          dryRun = parseBoolOpt "dry-run"
+          assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"
+          includeUnassigned = parseBoolOpt "include-unassigned"
+          dedup = parseBoolOpt "dedup"
           myName = req "my-name"
           clientId = envOr "client-id" "ASSIGNR_CLIENT_ID"
           clientSecret = envOr "client-secret" "ASSIGNR_CLIENT_SECRET"
           importPath = req "import"
           importKind = req "import-kind" |> parseImportKind
           exportKind = req "export-kind" |> parseExportKind
-          csvOutput = parseOpt "csv-output" }
+          csvOutput = parseStrOpt "csv-output" }
 
     // ---- pretty CLI logging (with secrets masked) ----
     let private mask (s: string) =
@@ -99,13 +100,14 @@ module Cli =
 
     let toLogString (c: CliArgs) =
         sprintf
-            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%s myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
+            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%b dedup=%b myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
             c.siteId
             c.leagueName
             c.tzId
             c.dryRun
             c.assignments
-            (c.includeUnassigned.ToString())
+            c.includeUnassigned
+            c.dedup
             c.myName
             c.importKind
             c.importPath

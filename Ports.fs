@@ -24,11 +24,12 @@ module Ports =
 
     /// Shape of an existing Assignr game (used for dedupe + exporter decisions)
     type ExistingGame =
-        { Id: int
-          StartsAt: DateTimeOffset
-          HomeTeam: string
-          AwayTeam: string
-          Location: string
+        { Id: string
+          Date: DateTimeOffset
+          Home: string
+          Away: string
+          Venue: string
+          SubVenue: string
           AgeGroup: string }
 
     /// The pipeline will compute this for exporters (always dedupbed via Assignr API).

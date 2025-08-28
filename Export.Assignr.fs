@@ -28,12 +28,12 @@ module Assignr =
                     match p.Existing with
                     | Some ex ->
                         Log.info
-                            "  -> SKIP create (duplicate): gameId=%d start=%s home='%s' away='%s' venue='%s' age_group='%s'"
+                            "  -> SKIP create (duplicate): id=%s start=%s home='%s' away='%s' venue='%s' age_group='%s'"
                             ex.Id
-                            (ex.StartsAt.ToString("o"))
-                            ex.HomeTeam
-                            ex.AwayTeam
-                            ex.Location
+                            (ex.Date.ToString("o"))
+                            ex.Home
+                            ex.Away
+                            ex.Venue
                             ex.AgeGroup
                     | None ->
                         if cli.dryRun then

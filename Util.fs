@@ -83,7 +83,7 @@ module Util =
         | true, v -> Some v
         | _ -> None
 
-    let getStringAny (el: JsonElement) (names: string list) =
+    let findStr (el: JsonElement) (names: string list) =
         names
         |> List.tryPick (fun n ->
             match tryProp el n with
@@ -94,3 +94,11 @@ module Util =
         let unspecified = DateTime.SpecifyKind(dtLocal, DateTimeKind.Unspecified)
         let utc = TimeZoneInfo.ConvertTimeToUtc(unspecified, tz)
         DateTimeOffset(utc)
+
+    module Async =
+        let map f op =
+            async {
+                let! x = op
+                let value = f x
+                return value
+            }

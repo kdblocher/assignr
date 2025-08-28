@@ -4,6 +4,7 @@ namespace AssignrImport.Api
 open System
 open System.Net.Http
 open System.Text.Json
+open System.Threading.Tasks
 open AssignrImport
 open AssignrImport.Http
 open AssignrImport.Util
@@ -25,57 +26,102 @@ module Assignr =
           published: bool
           notes: string }
 
-    // ---------- Leagues ----------
-    let private fetchAllPairs (http: HttpClient) (startRel: string) =
+    let private tryGetInt (el: JsonElement) (name: string) =
+        match tryProp el name with
+        | Some v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())
+        | _ -> None
+
+    let private ensureQueryParam (url: string) (key: string) (value: string) =
+        if url.IndexOf(key + "=", System.StringComparison.OrdinalIgnoreCase) >= 0 then
+            url
+        else
+            url + (if url.Contains("?") then "&" else "?") + key + "=" + value
+
+    // Helper: "sites/{id}/leagues?limit=50" -> "leagues"
+    let private collectionNameFrom (rel: string) =
+        let path = rel.Split('?').[0].TrimEnd('/')
+        path.Substring(path.LastIndexOf('/') + 1)
+
+    // Parse a generic (id * name) pair where name may be "name" or "title"
+    let private parseIdNamePair (el: JsonElement) : (int * string) option =
+        match tryProp el "id", findStr el [ "name"; "title" ] with
+        | Some idEl, Some nm when idEl.ValueKind = JsonValueKind.Number -> Some(idEl.GetInt32(), nm)
+        | _ -> None
+
+    let fetchAllPaged<'T>
+        (http: HttpClient)
+        (baseQuery: string)
+        (embeddedCollection: string)
+        (limit: int)
+        (parseItem: JsonElement -> 'T option)
+        =
         task {
-            let mutable url = startRel
-            let mutable acc: (int * string) list = []
+            let mutable page = 1
             let mutable keepGoing = true
+            let acc = System.Collections.Generic.List<'T>()
 
             while keepGoing do
-                let! doc = getJson http url
-                let root = doc.RootElement
+                let url = sprintf "%s&page=%d" baseQuery page
+                // Optional: log per page
+                // Log.info "GET %s" url
 
-                let items: (int * string) list =
-                    match tryProp root "_embedded" with
-                    | Some emb ->
-                        emb.EnumerateObject()
-                        |> Seq.tryHead
-                        |> Option.map (fun p ->
-                            p.Value.EnumerateArray()
-                            |> Seq.choose (fun it ->
-                                match (tryProp it "id", getStringAny it [ "name"; "title" ]) with
-                                | (Some idEl, Some nm) when idEl.ValueKind = JsonValueKind.Number ->
-                                    Some(idEl.GetInt32(), nm)
-                                | _ -> None))
-                        |> Option.defaultValue Seq.empty
-                        |> Seq.toList
-                    | None -> []
+                try
+                    let! doc = getJson http url
+                    let root = doc.RootElement
 
-                acc <- acc @ items
+                    // Extract items
+                    let items =
+                        match tryProp root "_embedded" with
+                        | Some emb when emb.TryGetProperty(embeddedCollection) |> fst ->
+                            emb.GetProperty(embeddedCollection).EnumerateArray()
+                            |> Seq.choose parseItem
+                            |> Seq.toArray
+                        | _ -> [||]
 
-                let nextHref =
-                    match tryProp root "_links" with
-                    | Some lnks ->
-                        match tryProp lnks "next" with
-                        | Some n ->
-                            match tryProp n "href" with
-                            | Some v when v.ValueKind = JsonValueKind.String -> Some(v.GetString())
-                            | _ -> None
-                        | _ -> None
-                    | _ -> None
+                    if items.Length > 0 then
+                        acc.AddRange(items)
 
-                match nextHref with
-                | Some u -> url <- u
-                | None -> keepGoing <- false
+                    // Stopping rules:
+                    // 1) page metadata says we're at the end
+                    let doneByMeta =
+                        match tryProp root "page" with
+                        | Some pg ->
+                            match tryGetInt pg "current_page", tryGetInt pg "pages" with
+                            | Some cur, Some total when total > 0 -> cur >= total
+                            | _ -> false
+                        | None -> false
 
-            return acc
+                    // 2) fewer than 'limit' items on this page
+                    let doneByCount = items.Length < limit
+
+                    if doneByMeta || doneByCount then
+                        keepGoing <- false
+                    else
+                        page <- page + 1
+
+                with
+                // Some tenants return 404 when you ask beyond the last page → treat as end.
+                | :? HttpRequestException as ex when ex.Message.Contains(" 404") -> keepGoing <- false
+                | :? AggregateException as aex when
+                    aex.InnerException <> null && aex.InnerException.Message.Contains(" 404")
+                    ->
+                    keepGoing <- false
+
+            return acc |> Seq.toList
+        }
+
+    let private fetchLeagues (http: HttpClient) (startRel: string) =
+        task {
+            let limit = 50
+            let baseQuery = ensureQueryParam startRel "limit" (string limit)
+            let collection = collectionNameFrom startRel
+            return! fetchAllPaged http baseQuery collection limit parseIdNamePair
         }
 
     /// Resolve league id (optional; if not found we dedupe against all games).
     let resolveLeagueIdByName (http: HttpClient) (siteId: string) (leagueName: string) =
         task {
-            let! pairs = fetchAllPairs http (sprintf "sites/%s/leagues" siteId)
+            let! pairs = fetchLeagues http (sprintf "sites/%s/leagues" siteId)
 
             let matchId =
                 pairs |> List.tryFind (fun (_, n) -> eqi n leagueName) |> Option.map fst
@@ -92,7 +138,7 @@ module Assignr =
     // ---------- Existing games (for dedupe) ----------
     let private parseExistingGame (el: JsonElement) : Ports.ExistingGame option =
         try
-            let id = el.GetProperty("id").GetInt32()
+            let id = el.GetProperty("user_defined_id").GetString()
 
             let starts =
                 (tryProp el "start_time" |> Option.orElse (tryProp el "starts_at"))
@@ -106,86 +152,37 @@ module Assignr =
             let dto =
                 DateTimeOffset.Parse(starts, null, Globalization.DateTimeStyles.RoundtripKind)
 
-            let home =
-                getStringAny el [ "home_team"; "home_team_name" ] |> Option.defaultValue ""
-
-            let away =
-                getStringAny el [ "away_team"; "away_team_name" ] |> Option.defaultValue ""
-
-            let loc =
-                getStringAny el [ "venue_name"; "venue"; "field"; "subvenue" ]
-                |> Option.defaultValue ""
-
-            let ag = getStringAny el [ "age_group"; "age_group_name" ] |> Option.defaultValue ""
+            let home = findStr el [ "home_team"; "home_team_name" ] |> Option.defaultValue ""
+            let away = findStr el [ "away_team"; "away_team_name" ] |> Option.defaultValue ""
+            let venue = findStr el [ "venue_name"; "venue" ] |> Option.defaultValue ""
+            let subVenue = findStr el [ "field"; "subvenue" ] |> Option.defaultValue ""
+            let ag = findStr el [ "age_group"; "age_group_name" ] |> Option.defaultValue ""
 
             Some
                 { Id = id
-                  StartsAt = dto
-                  HomeTeam = home
-                  AwayTeam = away
-                  Location = loc
+                  Date = dto
+                  Home = home
+                  Away = away
+                  Venue = venue
+                  SubVenue = subVenue
                   AgeGroup = ag }
         with _ ->
             None
 
-    /// Recursively fetch all games by incrementing ?page=N manually (no _links.next).
     let fetchAllGames (http: HttpClient) (siteId: string) (leagueId: int option) =
-        let limit = 50
+        task {
+            let limit = 50
 
-        let baseQuery =
-            match leagueId with
-            | Some lid -> sprintf "sites/%s/games?search[league_id]=%d&limit=%d" siteId lid limit
-            | None -> sprintf "sites/%s/games?limit=%d" siteId limit
+            let query = $"sites/{siteId}/games"
 
-        // tiny helpers for reading ints out of JSON
-        let tryGetInt (el: JsonElement) (name: string) =
-            match tryProp el name with
-            | Some v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())
-            | _ -> None
+            let query =
+                match leagueId with
+                | Some lid -> ensureQueryParam query "search[league_id]" (string lid)
+                | None -> query
 
-        let rec loop (page: int) (acc: Ports.ExistingGame list) =
-            task {
-                let url = sprintf "%s&page=%d" baseQuery page
-
-                try
-                    let! doc = getJson http url
-                    let root = doc.RootElement
-
-                    // Current page items
-                    let items =
-                        match tryProp root "_embedded" with
-                        | Some emb when emb.TryGetProperty("games") |> fst ->
-                            emb.GetProperty("games").EnumerateArray()
-                            |> Seq.choose parseExistingGame
-                            |> Seq.toList
-                        | _ -> []
-
-                    let acc' = acc @ items
-
-                    // Decide if we're done:
-                    // 1) page metadata present and current_page >= pages
-                    // 2) fewer than 'limit' items returned
-                    let doneByMeta =
-                        match tryProp root "page" with
-                        | Some pg ->
-                            match tryGetInt pg "current_page", tryGetInt pg "pages" with
-                            | Some cur, Some total when total > 0 -> cur >= total
-                            | _ -> false
-                        | None -> false
-
-                    let doneByCount = items.Length < limit
-
-                    if doneByMeta || doneByCount then
-                        return acc'
-                    else
-                        return! loop (page + 1) acc'
-                with
-                // Some tenants return 404 when you ask for page beyond last → treat as end
-                | ex when ex.Message.Contains(" 404") ->
-                    return acc
-            }
-
-        loop 1 []
+            let query = ensureQueryParam query "limit" (string limit)
+            return! fetchAllPaged http query "games" limit parseExistingGame
+        }
 
     // ---------- Create game ----------
     let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =

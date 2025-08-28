@@ -6,8 +6,13 @@ open AssignrImport.Ports
 open AssignrImport.Export
 open AssignrImport
 open AssignrImport.Cli
+open AssignrImport.Util
 
 module Pipeline =
+
+    let logResult desc (results: 'a list) =
+        Log.info "Found %d existing %s" results.Length desc
+        results
 
     let run (cli: CliArgs) =
         // 1) Import
@@ -60,21 +65,17 @@ module Pipeline =
         let existing =
             Api.Assignr.fetchAllGames http cli.siteId leagueIdOpt
             |> Async.AwaitTask
+            |> Async.map (logResult "games")
             |> Async.RunSynchronously
 
         // 4) Plan: CALL decideAssignments here
         let planned: Ports.PlannedExport list =
             instances
-            |> List.map (fun inst ->
-                let key = Dedupe.canon tz inst
+            |> List.map (fun (inst: Core.GameInstance) ->
+                let key = Dedupe.canon tz inst.Details
 
-                let ex =
-                    existing
-                    |> List.tryFind (fun e ->
-                        Dedupe.matches key e.StartsAt e.HomeTeam e.AwayTeam e.Location e.AgeGroup)
-
-                { Ports.PlannedExport.Instance = inst
-                  Existing = ex })
+                { Instance = inst
+                  Existing = existing |> List.tryFind (Dedupe.matches key) })
 
         // 5) Export
         let exporter: Ports.Exporter =

@@ -38,17 +38,6 @@ module GameOfficials =
         else
             None
 
-    let private joinVenue (location: string) (resource: string) (subres: string) =
-        let parts =
-            [ location
-              if not (String.IsNullOrWhiteSpace resource) then
-                  resource
-              if not (String.IsNullOrWhiteSpace subres) && subres <> "-" && subres <> " " then
-                  subres ]
-            |> List.choose (fun s -> if String.IsNullOrWhiteSpace s then None else Some(s.Trim()))
-
-        String.Join(", ", parts)
-
     let private genderOf (s: string) : Gender =
         if String.IsNullOrWhiteSpace s then
             Gender.Unknown

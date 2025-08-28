@@ -99,11 +99,11 @@ module AssignrCsv =
                         match p.Existing with
                         | Some ex ->
                             Log.info
-                                "CSV: SKIP duplicate existingId=%d home='%s' away='%s' %s"
+                                "CSV: SKIP duplicate id=%s home='%s' away='%s' %s"
                                 ex.Id
-                                ex.HomeTeam
-                                ex.AwayTeam
-                                (ex.StartsAt.ToString("yyyy-MM-dd HH:mm"))
+                                ex.Home
+                                ex.Away
+                                (ex.Date.ToString("yyyy-MM-dd HH:mm"))
 
                             None
                         | None -> Some(buildRow cli.leagueName p))

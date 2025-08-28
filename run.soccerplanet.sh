@@ -18,6 +18,7 @@ dotnet run \
   --export-kind=assignr-csv \
   --site-id=24586 \
   --league="Soccer Planet" \
+  --venue="Soccer Planet" \
   --assignments=me \
   --include-unassigned=true \
   --my-name="Kyle Blocher" \

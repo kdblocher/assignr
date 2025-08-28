@@ -118,6 +118,14 @@ module Assignr =
             return! fetchAllPaged http baseQuery collection limit parseIdNamePair
         }
 
+    let private fetchVenues (http: HttpClient) (startRel: string) =
+        task {
+            let limit = 50
+            let baseQuery = ensureQueryParam startRel "limit" (string limit)
+            let collection = collectionNameFrom startRel
+            return! fetchAllPaged http baseQuery collection limit parseIdNamePair
+        }
+
     /// Resolve league id (optional; if not found we dedupe against all games).
     let resolveLeagueIdByName (http: HttpClient) (siteId: string) (leagueName: string) =
         task {
@@ -132,6 +140,21 @@ module Assignr =
                 return Some id
             | None ->
                 Log.warn "League '%s' not found; scanning all games for dedupe" leagueName
+                return None
+        }
+
+    let resolveVenueIdByName (http: HttpClient) (siteId: string) (name: string) =
+        task {
+            let! pairs = fetchVenues http (sprintf "sites/%s/venues" siteId)
+
+            let matchVal = pairs |> List.tryFind (fun (_, n) -> eqi n name) |> Option.map fst
+
+            match matchVal with
+            | Some id ->
+                Log.info "Resolved venue '%s' -> %d" name id
+                return Some id
+            | None ->
+                Log.warn "Veague '%s' not found" name
                 return None
         }
 
@@ -169,15 +192,20 @@ module Assignr =
         with _ ->
             None
 
-    let fetchAllGames (http: HttpClient) (siteId: string) (leagueId: int option) =
+    let fetchAllGames (http: HttpClient) (siteId: string) (leagueIdOpt: int option) (venueOpt: int option) =
         task {
             let limit = 50
 
             let query = $"sites/{siteId}/games"
 
             let query =
-                match leagueId with
+                match leagueIdOpt with
                 | Some lid -> ensureQueryParam query "search[league_id]" (string lid)
+                | None -> query
+
+            let query =
+                match venueOpt with
+                | Some vid -> ensureQueryParam query "search[venue_id]" (string vid)
                 | None -> query
 
             let query = ensureQueryParam query "limit" (string limit)

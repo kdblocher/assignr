@@ -53,8 +53,20 @@ module AssignrCsv =
               "League"
               "Pattern" ]
 
+    let private overrideVenue rowVenue venue =
+        if rowVenue = venue then
+            venue
+        else
+            Log.warn "Overriding venue %s with --venue option %s" rowVenue venue
+            venue
+
+
     // Build one row as a dictionary<string,string>, based on a PlannedExport item
-    let private buildRow (leagueName: String) (p: PlannedExport) : Dictionary<string, string> =
+    let private buildRow
+        (leagueName: string)
+        (venueOpt: string option)
+        (p: PlannedExport)
+        : Dictionary<string, string> =
         let inst = p.Instance
         let details = inst.Details
 
@@ -67,7 +79,12 @@ module AssignrCsv =
         row.["Game ID"] <- details.ID
         row.["Date"] <- toDateTimeStr details.Date "MMM d yyyy"
         row.["Time"] <- toDateTimeStr details.Date "h:mm tt"
-        row.["Venue"] <- details.Venue
+
+        row.["Venue"] <-
+            venueOpt
+            |> Option.map (overrideVenue details.Venue)
+            |> Option.defaultValue details.Venue
+
         row.["Sub-Venue"] <- details.SubVenue
         row.["Age Group"] <- AgeGroup.toString inst.AgeGroup
         row.["Gender"] <- Gender.toString details.Gender
@@ -106,7 +123,7 @@ module AssignrCsv =
                                 (ex.Date.ToString("yyyy-MM-dd HH:mm"))
 
                             None
-                        | None -> Some(buildRow cli.league p))
+                        | None -> Some(buildRow cli.league cli.venue p))
 
                 if rows.IsEmpty then
                     use sw = new StreamWriter(outPath, false, System.Text.Encoding.UTF8)

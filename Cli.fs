@@ -8,6 +8,7 @@ module Cli =
     type CliArgs =
         { siteId: string
           league: string
+          venue: string option
           tzId: string
           dryRun: bool
           assignments: AssignMode
@@ -73,6 +74,7 @@ module Cli =
 
         { siteId = req "site-id"
           league = req "league"
+          venue = parseStrOpt "venue"
           tzId = parseStrOpt "tz" |> Option.defaultValue "America/Chicago"
           dryRun = parseBoolOpt "dry-run"
           assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"

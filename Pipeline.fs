@@ -62,8 +62,19 @@ module Pipeline =
                 | Choice1Of2 v -> v
                 | Choice2Of2 _ -> None
 
+        let venueIdOpt =
+            cli.venue
+            |> Option.bind (fun v ->
+                Api.Assignr.resolveVenueIdByName http cli.siteId v
+                |> Async.AwaitTask
+                |> Async.Catch
+                |> Async.RunSynchronously
+                |> function
+                    | Choice1Of2 v -> v
+                    | Choice2Of2 _ -> None)
+
         let existing =
-            Api.Assignr.fetchAllGames http cli.siteId leagueIdOpt
+            Api.Assignr.fetchAllGames http cli.siteId leagueIdOpt venueIdOpt
             |> Async.AwaitTask
             |> Async.map (logResult "games")
             |> Async.RunSynchronously

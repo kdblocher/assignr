@@ -180,15 +180,17 @@ module Arbiter =
                                 // Not a valid game line (e.g., "Date & Time"), keep scanning
                                 match cols with
                                 | RoleToken role :: name :: _ ->
-                                    match cur with
-                                    | Some p ->
+                                    let name = Regex.Replace(name, "_", "")
+
+                                    match cur, name with
+                                    | Some p, name when not <| String.IsNullOrWhiteSpace name ->
                                         cur <-
                                             Some
                                                 { p with
                                                     Officials = p.Officials @ [ (role, name) ] }
 
                                         loop (i + 1)
-                                    | None ->
+                                    | _ ->
                                         // orphan official line; skip
                                         loop (i + 1)
                                 | _ -> loop (i + 1)

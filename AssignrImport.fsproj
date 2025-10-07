@@ -24,6 +24,7 @@
     <Compile Include="Transform.Arbiter.fs" />
     <Compile Include="Transform.GameOfficials.fs" />
     <Compile Include="Transform.GotSport.fs" />
+    <Compile Include="VenueMatch.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

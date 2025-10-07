@@ -14,7 +14,7 @@ module Cli =
           assignments: AssignMode
           includeUnassigned: bool
           dedup: bool
-          myName: string
+          myName: string option
           clientId: string
           clientSecret: string
           importKind: ImportKind
@@ -72,15 +72,23 @@ module Cli =
                 norm v
                 |> Option.defaultWith (fun () -> failwithf "Missing --%s or %s" name envVar))
 
+        let assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"
+
+        let myName =
+            (match assignments with
+             | AssignMode.AssignMe -> req >> Some
+             | _ -> parseStrOpt)
+                "my-name"
+
         { siteId = req "site-id"
           league = req "league"
           venue = parseStrOpt "venue"
           tzId = parseStrOpt "tz" |> Option.defaultValue "America/Chicago"
           dryRun = parseBoolOpt "dry-run"
-          assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"
+          assignments = assignments
           includeUnassigned = parseBoolOpt "include-unassigned"
           dedup = parseBoolOpt "dedup"
-          myName = req "my-name"
+          myName = myName
           clientId = envOr "client-id" "ASSIGNR_CLIENT_ID"
           clientSecret = envOr "client-secret" "ASSIGNR_CLIENT_SECRET"
           importPath = req "import"
@@ -110,7 +118,7 @@ module Cli =
             c.assignments
             c.includeUnassigned
             c.dedup
-            c.myName
+            (defaultArg c.myName "(none)")
             c.importKind
             c.importPath
             c.exportKind

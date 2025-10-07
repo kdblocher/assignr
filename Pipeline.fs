@@ -5,14 +5,25 @@ open System
 open AssignrImport.Ports
 open AssignrImport.Export
 open AssignrImport
+open AssignrImport.Core
 open AssignrImport.Cli
 open AssignrImport.Util
+open AssignrImport.VenueMatch
 
 module Pipeline =
 
     let logResult desc (results: 'a list) =
         Log.info "Found %d existing %s" results.Length desc
         results
+
+    let canonicalizeVenues (resolve: VenueMatch.Resolver) (xs: GameInstance list) =
+        xs
+        |> List.map (fun inst ->
+            match resolve inst.Details.Venue with
+            | Some canon when not (Util.eqi canon inst.Details.Venue) ->
+                { inst with
+                    Details = { inst.Details with Venue = canon } }
+            | _ -> inst)
 
     let run (cli: CliArgs) =
         // 1) Import
@@ -43,15 +54,26 @@ module Pipeline =
 
                 kept
 
-        // 3) Dedupe via Assignr API (unchanged)
-        let tz = TimeZoneInfo.FindSystemTimeZoneById(cli.tzId)
-
         let token =
             Http.getToken cli.clientId cli.clientSecret
             |> Async.AwaitTask
             |> Async.RunSynchronously
 
         use http = Http.mkClient token
+
+        // // Fetch Assignr venues once
+        // let venues =
+        //     Api.Assignr.listVenues http cli.siteId
+        //     |> Async.AwaitTask
+        //     |> Async.RunSynchronously
+
+        // // Build resolver (tweak 0.5 if you want to be stricter/looser)
+        // let resolveVenue = VenueMatch.mkResolver venues 0.5
+
+        // let instances = canonicalizeVenues resolveVenue instances
+
+        // 3) Dedupe via Assignr API (unchanged)
+        let tz = TimeZoneInfo.FindSystemTimeZoneById(cli.tzId)
 
         let leagueIdOpt =
             Api.Assignr.resolveLeagueIdByName http cli.siteId cli.league

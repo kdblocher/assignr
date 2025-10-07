@@ -20,7 +20,7 @@ module Ports =
         | AssignrCsvExport
 
     /// Importer path * myName -> generic games
-    type Importer = string -> string -> GameInput list
+    type Importer = string -> string option -> GameInput list
 
     /// Shape of an existing Assignr game (used for dedupe + exporter decisions)
     type ExistingGame =

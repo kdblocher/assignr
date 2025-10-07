@@ -87,7 +87,7 @@ module GameOfficials =
 
     /// Public: parse GameOfficials CSV → GameInput list
     /// Signature matches Ports.Importer: path -> myName (unused here) -> list
-    let read (path: string) (_myName: string) : GameInput list =
+    let read (path: string) (_myName: string option) : GameInput list =
         let lines = File.ReadLines(path) |> Seq.toList
 
         if lines.IsEmpty then

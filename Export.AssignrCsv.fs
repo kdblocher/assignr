@@ -113,17 +113,20 @@ module AssignrCsv =
                 let rows =
                     planned
                     |> List.choose (fun p ->
-                        match p.Existing with
-                        | Some ex ->
-                            Log.info
-                                "CSV: SKIP duplicate id=%s home='%s' away='%s' %s"
-                                ex.Id
-                                ex.Home
-                                ex.Away
-                                (ex.Date.ToString("yyyy-MM-dd HH:mm"))
+                        if cli.dedup then
+                            match p.Existing with
+                            | Some ex ->
+                                Log.info
+                                    "CSV: SKIP duplicate id=%s home='%s' away='%s' %s"
+                                    ex.Id
+                                    ex.Home
+                                    ex.Away
+                                    (ex.Date.ToString("yyyy-MM-dd HH:mm"))
 
-                            None
-                        | None -> Some(buildRow cli.league cli.venue p))
+                                None
+                            | None -> Some(buildRow cli.league cli.venue p)
+                        else
+                            Some(buildRow cli.league cli.venue p))
 
                 if rows.IsEmpty then
                     use sw = new StreamWriter(outPath, false, System.Text.Encoding.UTF8)

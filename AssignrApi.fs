@@ -126,6 +126,10 @@ module Assignr =
             return! fetchAllPaged http baseQuery collection limit parseIdNamePair
         }
 
+    let listVenues (http: HttpClient) (siteId: string) =
+        // fetchVenues is already implemented privately; reuse it
+        fetchVenues http (sprintf "sites/%s/venues" siteId)
+
     /// Resolve league id (optional; if not found we dedupe against all games).
     let resolveLeagueIdByName (http: HttpClient) (siteId: string) (leagueName: string) =
         task {

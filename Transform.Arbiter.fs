@@ -92,7 +92,7 @@ module Arbiter =
     /// Filter names inside a Pattern based on --assignments.
     let private applyAssignmentMode
         (mode: AssignMode)
-        (myName: string)
+        (myName: string option)
         (_officials: (Role * string) list) // no longer needed for logic
         (_age: AgeGroup)
         (pat: Pattern)
@@ -104,7 +104,7 @@ module Arbiter =
             | Pattern.Dual _ -> Pattern.Dual("", "")
             | Pattern.Triple _ -> Pattern.Triple("", "", "")
         | AssignMode.AssignAll -> pat // keep everyone
-        | AssignMode.AssignMe -> keepOnlyMyName myName pat
+        | AssignMode.AssignMe -> keepOnlyMyName (myName |> Option.get) pat
 
     let private suffix (id: string) (age: AgeGroup) =
         if System.String.IsNullOrWhiteSpace id then

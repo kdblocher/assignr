@@ -14,6 +14,9 @@
     <Compile Include="AssignrImport.Import.GameOfficials.Tests.fs" />
     <Compile Include="AssignrImport.Import.GotSport.Tests.fs" />
     <Compile Include="AssignrImport.Import.Arbiter.Tests.fs" />
+    <Compile Include="AssignrImport.Transform.Arbiter.Tests.fs" />
+    <Compile Include="AssignrImport.Transform.GotSport.Tests.fs" />
+    <Compile Include="AssignrImport.Transform.GameOfficials.Tests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

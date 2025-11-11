@@ -4,7 +4,6 @@ These tasks capture the cleanup items identified before open-sourcing the Assign
 
 ## Documentation & Repo Hygiene
 
-- [ ] Remove tracked machine artifacts (e.g., `.DS_Store`) and ensure `bin/` + `obj/` remain ignored.
 - [ ] Document packaging/distribution guidance (`dotnet publish`, optional tool manifest, etc.).
 
 ## Import / Transform Improvements

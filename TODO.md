@@ -6,10 +6,6 @@ These tasks capture the cleanup items identified before open-sourcing the Assign
 
 - [ ] Document packaging/distribution guidance (`dotnet publish`, optional tool manifest, etc.).
 
-## Pipeline & API Calls
-
-- [ ] Consider making the pipeline asynchronous instead of blocking `Async.RunSynchronously` calls.
-
 ## Quality Gates
 
 - [ ] Add unit tests for low-level helpers (`Util.parseCsvLine`, Arbiter/GameOfficials parsers, dedupe logic).

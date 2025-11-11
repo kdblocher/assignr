@@ -8,6 +8,7 @@ set -euo pipefail
 : "${VENUE_NAME:?VENUE_NAME not set}"
 
 INCLUDE_UNASSIGNED="${INCLUDE_UNASSIGNED:-true}"
+DEDUP="${DEDUP:-true}"
 TZ="${TZ:-America/Chicago}"
 EXPORT_KIND="${EXPORT_KIND:-assignr-csv}"
 CANONICALIZE_VENUES="${CANONICALIZE_VENUES:-false}"
@@ -28,5 +29,6 @@ dotnet run \
   --league="$LEAGUE_NAME" \
   --venue="$VENUE_NAME" \
   --include-unassigned="$INCLUDE_UNASSIGNED" \
+  --dedup="$DEDUP" \
   --canonicalize-venues="$CANONICALIZE_VENUES" \
   --tz="$TZ"

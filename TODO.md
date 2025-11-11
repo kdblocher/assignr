@@ -8,7 +8,6 @@ These tasks capture the cleanup items identified before open-sourcing the Assign
 
 ## Pipeline & API Calls
 
-- [ ] Skip OAuth + Assignr fetches when the exporter does not need them (e.g., CSV + `--dedup=false`).
 - [ ] Fix the "Veague" typo in the Assignr API log message.
 - [ ] Consider making the pipeline asynchronous instead of blocking `Async.RunSynchronously` calls.
 

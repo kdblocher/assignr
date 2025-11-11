@@ -75,36 +75,43 @@ module Pipeline =
             else
                 instances
 
-        // 3) Dedupe via Assignr API (unchanged)
         let tz = TimeZoneInfo.FindSystemTimeZoneById(cli.tzId)
 
-        let leagueIdOpt =
-            Api.Assignr.resolveLeagueIdByName http cli.siteId cli.league
-            |> Async.AwaitTask
-            |> Async.Catch
-            |> Async.RunSynchronously
-            |> function
-                | Choice1Of2 v -> v
-                | Choice2Of2 _ -> None
+        let leagueIdOpt, venueIdOpt =
+            if cli.dedup then
+                let leagueIdOpt =
+                    Api.Assignr.resolveLeagueIdByName http cli.siteId cli.league
+                    |> Async.AwaitTask
+                    |> Async.Catch
+                    |> Async.RunSynchronously
+                    |> function
+                        | Choice1Of2 v -> v
+                        | Choice2Of2 _ -> None
 
-        let venueIdOpt =
-            cli.venue
-            |> Option.bind (fun v ->
-                Api.Assignr.resolveVenueIdByName http cli.siteId v
-                |> Async.AwaitTask
-                |> Async.Catch
-                |> Async.RunSynchronously
-                |> function
-                    | Choice1Of2 v -> v
-                    | Choice2Of2 _ -> None)
+                let venueIdOpt =
+                    cli.venue
+                    |> Option.bind (fun v ->
+                        Api.Assignr.resolveVenueIdByName http cli.siteId v
+                        |> Async.AwaitTask
+                        |> Async.Catch
+                        |> Async.RunSynchronously
+                        |> function
+                            | Choice1Of2 v -> v
+                            | Choice2Of2 _ -> None)
+
+                leagueIdOpt, venueIdOpt
+            else
+                None, None
 
         let existing =
-            Api.Assignr.fetchAllGames http cli.siteId leagueIdOpt venueIdOpt
-            |> Async.AwaitTask
-            |> Async.map (logResult "games")
-            |> Async.RunSynchronously
+            if cli.dedup then
+                Api.Assignr.fetchAllGames http cli.siteId leagueIdOpt venueIdOpt
+                |> Async.AwaitTask
+                |> Async.map (logResult "games")
+                |> Async.RunSynchronously
+            else
+                []
 
-        // 4) Plan: CALL decideAssignments here
         let planned: Ports.PlannedExport list =
             instances
             |> List.map (fun (inst: Core.GameInstance) ->
@@ -117,7 +124,6 @@ module Pipeline =
                     else
                         existing |> List.tryFind (Dedupe.matches key) })
 
-        // 5) Export
         let exporter: Ports.Exporter =
             match cli.exportKind with
             | ExportKind.AssignrApiExport -> Assignr.mkApiExporter cli http

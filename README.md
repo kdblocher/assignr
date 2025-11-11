@@ -12,7 +12,7 @@ then upload directly to Assignr or produce a CSV you can import yourself.
 - Assignr API credentials (client id and secret)
 - A schedule export from Arbiter (TXT), GameOfficials (CSV), or GotSport (CSV)
 
-**1. Configure credentials**
+**Configure credentials**
 
 ```
 cp .env.example .env
@@ -20,41 +20,32 @@ cp .env.example .env
 
 Fill in `ASSIGNR_CLIENT_ID` and `ASSIGNR_CLIENT_SECRET`, or export them in your shell.
 
-**2. Restore dependencies**
+**Run one of the helper scripts**
+
+Each script is tuned for one importer. Set your environment variables (or add them to `.env`) and run the script that matches your export:
 
 ```
-dotnet restore
+# Arbiter example
+SITE_ID=12345 LEAGUE_NAME="IHSA" IMPORT_FILE="$HOME/Downloads/Schedule.txt" \
+./run.arbiter.sh
 ```
 
-**3. Run the import**
-
 ```
-dotnet run --project src/AssignrImport.fsproj -- \
-  --client-id="$ASSIGNR_CLIENT_ID" \
-  --client-secret="$ASSIGNR_CLIENT_SECRET" \
-  --site-id=12345 \
-  --league="My League" \
-  --import="/path/to/export.csv" \
-  --import-kind=gotsport \
-  --export-kind=assignr-csv \
-  --assignments=none \
-  --include-unassigned=true \
-  --tz=America/Chicago
+# GotSport example
+SITE_ID=12345 LEAGUE_NAME="My Tournament" IMPORT_FILE="$HOME/Downloads/Schedule.csv" \
+./run.gotsport.sh
 ```
 
-Pick the `--import-kind` that matches your export (arbiter | gameofficials | gotsport) and choose whether you want a CSV (`--export-kind=assignr-csv`) or direct API upload (`--export-kind=assignr-api`).
+```
+# GameOfficials example
+SITE_ID=12345 LEAGUE_NAME="Soccer Planet" \
+IMPORT_FILE="$HOME/Downloads/Game Officials Export.csv" \
+./run.soccerplanet.sh
+```
 
-### Helpful Flags
+### Helpful Flags (customize inside the scripts)
 
 - `--venue="Venue Name"` – force every row to use the same Assignr venue.
-- `--canonicalize-venues=true` – fetches venues from Assignr and fuzzy-matches your venue text before export.
+- `--canonicalize-venues=true` – fetches venues from Assignr and fuzzy-matches imported venue text.
 - `--assignments=me --my-name="Your Name"` – only keep your name in the crew assignments.
 - `--dedup=false` – skip duplicate detection if you want to re-import everything.
-
-### Shortcut Scripts
-
-The repo includes sample scripts (`run.arbiter.sh`, `run.gotsport.sh`, etc.). Set `ASSIGNR_CLIENT_ID`, `ASSIGNR_CLIENT_SECRET`, and `IMPORT_FILE`, then run the script for your source:
-
-```
-IMPORT_FILE="$HOME/Downloads/Game Officials Export.csv" ./run.soccerplanet.sh
-```

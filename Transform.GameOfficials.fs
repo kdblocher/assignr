@@ -2,38 +2,77 @@
 namespace AssignrImport.Transform
 
 open System
-open System.Text.RegularExpressions
 open AssignrImport.Core
 open AssignrImport.Cli
+open AssignrImport.Util
 
 module GameOfficials =
 
-    // Dial in any source→Assignr value tweaks here
-    // Examples:
-    //  - Age text like "> 30" → "Over 30"
-    //  - Level text "B - Intermediate" could map to a league or note, depending on your Assignr setup
-    let private normalizeAge (notes: string) =
-        // looks for "Age:<value>" in notes and maps a few common patterns
-        let m =
-            Regex.Match(notes, @"(?:^|[|]\s*)Age:(?<age>[^|]+)", RegexOptions.IgnoreCase)
+    let private ageToNote (age: AgeGroup) =
+        match age with
+        | AgeGroup.Over30 -> Some "Over 30"
+        | AgeGroup.Other s ->
+            let trimmed = trimOrEmpty s
+            if String.IsNullOrWhiteSpace trimmed then None else Some trimmed
+        | AgeGroup.JV -> Some "JV"
+        | AgeGroup.Varsity -> Some "Varsity"
 
-        if not m.Success then
+    let private normalizeNote (s: string) =
+        let trimmed = trimOrEmpty s
+
+        if String.IsNullOrWhiteSpace trimmed || trimmed = "-" then
             None
         else
-            match m.Groups.["age"].Value.Trim() with
-            | s when s.StartsWith("> 30") || s.StartsWith(">30") -> Some "Over 30"
-            | s when s.StartsWith("> 40") || s.StartsWith(">40") -> Some "Over 40"
-            | s -> Some s // default: keep verbatim
+            Some trimmed
 
-    /// All GameOfficials imports are Over30; pattern Solo by default.
-    /// Any venue containing "Soccer Planet" is explicitly Solo (hard rule).
+    let private mergeNotes (existing: string) (extra: string option) =
+        [ normalizeNote existing
+          extra |> Option.bind normalizeNote ]
+        |> List.choose id
+        |> List.distinct
+        |> function
+            | [] -> ""
+            | parts -> String.Join(" | ", parts)
+
+    let private isIndoorAdult =
+        function
+        | AgeGroup.Over30 -> true
+        | AgeGroup.Other s ->
+            let normalized = trimOrEmpty s
+            normalized.Equals("Adult", StringComparison.OrdinalIgnoreCase)
+        | _ -> false
+
+    /// All GameOfficials imports default to Solo when importing indoor games.
     let expand (_cli: CliArgs) (g: GameInput) : GameInstance list =
         let isSoccerPlanet =
             if String.IsNullOrWhiteSpace g.Details.Venue then
                 false
             else
-                g.Details.Venue.IndexOf("soccer planet", StringComparison.OrdinalIgnoreCase)
-                >= 0
+                g.Details.Venue.IndexOf("soccer planet", StringComparison.OrdinalIgnoreCase) >= 0
+
+        let rawAge =
+            g.AgeSequence
+            |> List.tryHead
+            |> Option.defaultValue (AgeGroup.Other "")
+
+        let ageGroup =
+            if isSoccerPlanet then
+                let indoorBucket =
+                    if isIndoorAdult rawAge then
+                        "Indoor - Adult"
+                    else
+                        "Indoor - Youth"
+
+                AgeGroup.Other indoorBucket
+            else
+                rawAge
+
+        let details =
+            if isSoccerPlanet then
+                let mergedNotes = mergeNotes g.Details.Notes (ageToNote rawAge)
+                { g.Details with Notes = mergedNotes }
+            else
+                g.Details
 
         let pattern =
             if isSoccerPlanet then
@@ -42,8 +81,8 @@ module GameOfficials =
                 Pattern.Triple("", "", "")
 
         let inst =
-            { Details = g.Details
-              AgeGroup = g.AgeSequence.[0]
+            { Details = details
+              AgeGroup = ageGroup
               Pattern = pattern }
 
         [ inst ]

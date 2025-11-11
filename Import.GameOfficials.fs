@@ -4,6 +4,7 @@ namespace AssignrImport.Import
 open System
 open System.Globalization
 open System.IO
+open System.Text.RegularExpressions
 open AssignrImport.Core
 open AssignrImport.Util
 
@@ -38,7 +39,7 @@ module GameOfficials =
         else
             None
 
-    let private genderOf (s: string) : Gender =
+    let private genderFromText (s: string) : Gender =
         if String.IsNullOrWhiteSpace s then
             Gender.Unknown
         else
@@ -51,7 +52,69 @@ module GameOfficials =
             elif t.StartsWith("coed") then
                 Gender.Coed
             else
-                Gender.Unknown // "coed" etc. → Unknown for now
+                Gender.Unknown
+
+    let private genderFromLevel (s: string) : Gender =
+        if String.IsNullOrWhiteSpace s then
+            Gender.Unknown
+        else
+            let t = s.Trim().ToLowerInvariant()
+
+            if Regex.IsMatch(t, @"^\s*b\s*[-\s]") || t.Contains("boys") || t.Contains("men") then
+                Gender.Boys
+            elif Regex.IsMatch(t, @"^\s*g\s*[-\s]") || t.Contains("girls") || t.Contains("women") then
+                Gender.Girls
+            elif t.Contains("coed") then
+                Gender.Coed
+            else
+                Gender.Unknown
+
+    let private genderOf (genderText: string) (levelText: string) : Gender =
+        let fromGender = genderFromText genderText
+        let fromLevel = genderFromLevel levelText
+
+        match fromGender with
+        | Gender.Boys
+        | Gender.Girls -> fromGender
+        | Gender.Coed ->
+            match fromLevel with
+            | Gender.Boys
+            | Gender.Girls -> fromLevel
+            | _ -> Gender.Coed
+        | Gender.Unknown ->
+            match fromLevel with
+            | Gender.Unknown -> Gender.Unknown
+            | other -> other
+
+    let private ageGroupOf (ageText: string) (levelText: string) : AgeGroup =
+        // Combine both fields since some exports put fragments in either place
+        let bag =
+            [ ageText; levelText ]
+            |> List.map (fun s -> s.Trim())
+            |> String.concat " "
+            |> fun s -> s.ToLowerInvariant()
+
+        // Explicit adult buckets first
+        if
+            bag.Contains "over 30"
+            || bag.Contains "> 30"
+            || bag.Contains "o30"
+            || bag.Contains "30+"
+        then
+            AgeGroup.Over30
+        elif bag.Contains "adult" || bag.Contains "open" then
+            // treat "Open" as Adult; if you prefer "Open" verbatim, change to AgeGroup.Other "Open"
+            AgeGroup.Other "Adult"
+        else
+            // Youth (strip trailing B/G and tolerate U-10 / U 10)
+            let m =
+                Regex.Match(bag, @"\bu\s*-?\s*(\d{1,2})\s*([bg])?\b", RegexOptions.IgnoreCase)
+
+            if m.Success then
+                let u = m.Groups.[1].Value
+                AgeGroup.Other("U" + u)
+            else
+                AgeGroup.Other ""
 
     type private Row =
         { GameNumber: string
@@ -105,21 +168,31 @@ module GameOfficials =
                     | Some r ->
                         match tryParseDate r.Date, tryParseTime r.Time with
                         | Some d, Some t ->
-                            acc <-
-                                acc
-                                @ [ { Details =
-                                        { ID = r.GameNumber
-                                          Date = d.Date + t
-                                          Venue = r.Location
-                                          SubVenue = r.Resource
-                                          Home = r.Home
-                                          Away = r.Away
-                                          Gender = genderOf r.GenderText
-                                          Notes = "" }
-                                      // GameOfficials doesn’t imply a split (always single instance)
-                                      AgeSequence = [ AgeGroup.Over30 ] // keep type happy; no split downstream
-                                      Officials = [] // no crew in this export
-                                    } ]
+                            let baseGame =
+                                { Details =
+                                    { ID = r.GameNumber
+                                      Date = d.Date + t
+                                      Venue = r.Location
+                                      SubVenue = r.Resource
+                                      Home = r.Home
+                                      Away = r.Away
+                                      Gender = genderOf r.GenderText r.LevelText
+                                      Notes = "" }
+                                  // GameOfficials doesn’t imply a split (always single instance)
+                                  AgeSequence = [ ageGroupOf r.AgeText r.LevelText ] // keep type happy; no split downstream
+                                  Officials = [] // no crew in this export
+                                }
+
+                            let notes = trimOrEmpty r.Description
+
+                            let game =
+                                if String.IsNullOrWhiteSpace notes then
+                                    baseGame
+                                else
+                                    { baseGame with
+                                        Details = { baseGame.Details with Notes = notes } }
+
+                            acc <- acc @ [ game ]
                         | _ -> ()
 
             acc

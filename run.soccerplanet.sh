@@ -13,13 +13,11 @@ cd "$SCRIPT_DIR"
 dotnet run \
   --client-id="$ASSIGNR_CLIENT_ID" \
   --client-secret="$ASSIGNR_CLIENT_SECRET" \
-  --import="../Downloads/gameofficials.csv" \
+  --import="../Downloads/Game Officials Export.csv" \
   --import-kind=gameofficials \
   --export-kind=assignr-csv \
   --site-id=24586 \
   --league="Soccer Planet" \
   --venue="Soccer Planet" \
-  --assignments=me \
   --include-unassigned=true \
-  --my-name="Kyle Blocher" \
   --tz=America/Chicago

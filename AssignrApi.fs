@@ -158,7 +158,7 @@ module Assignr =
                 Log.info "Resolved venue '%s' -> %d" name id
                 return Some id
             | None ->
-                Log.warn "Veague '%s' not found" name
+                Log.warn "Venue '%s' not found" name
                 return None
         }
 

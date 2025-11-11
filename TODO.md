@@ -5,7 +5,6 @@ These tasks capture the cleanup items identified before open-sourcing the Assign
 ## Documentation & Repo Hygiene
 
 - [ ] Flesh out a README that explains the import → transform → export pipeline and expected inputs.
-- [ ] Replace the personal `run.*.sh` helpers with generic templates or documented sample commands.
 - [ ] Provide a `.env.example` that highlights required secrets (`ASSIGNR_CLIENT_ID/SECRET`).
 - [ ] Remove tracked machine artifacts (e.g., `.DS_Store`) and ensure `bin/` + `obj/` remain ignored.
 - [ ] Document packaging/distribution guidance (`dotnet publish`, optional tool manifest, etc.).

@@ -1,24 +1,43 @@
 set -euo pipefail
+
 : "${ASSIGNR_CLIENT_ID:?ASSIGNR_CLIENT_ID not set}"
 : "${ASSIGNR_CLIENT_SECRET:?ASSIGNR_CLIENT_SECRET not set}"
+: "${IMPORT_FILE:?IMPORT_FILE not set (path to your Arbiter export)}"
+: "${SITE_ID:?SITE_ID not set (Assignr site id)}"
+: "${LEAGUE_NAME:?LEAGUE_NAME not set}"
 
-# Strip any CR characters if the vars were copied from a file with CRLF
+ASSIGNMENTS="${ASSIGNMENTS:-me}"
+INCLUDE_UNASSIGNED="${INCLUDE_UNASSIGNED:-false}"
+MY_NAME="${MY_NAME:-}"
+TZ="${TZ:-America/Chicago}"
+EXPORT_KIND="${EXPORT_KIND:-assignr-csv}"
+
+if [[ "$ASSIGNMENTS" == "me" && -z "$MY_NAME" ]]; then
+  echo "Set MY_NAME when ASSIGNMENTS=me."
+  exit 1
+fi
+
+MY_NAME_ARGS=()
+if [[ -n "$MY_NAME" ]]; then
+  MY_NAME_ARGS+=(--my-name="$MY_NAME")
+fi
+
+# Strip CRs copied from Windows clipboard
 ASSIGNR_CLIENT_ID="$(printf %s "$ASSIGNR_CLIENT_ID" | tr -d '\r')"
 ASSIGNR_CLIENT_SECRET="$(printf %s "$ASSIGNR_CLIENT_SECRET" | tr -d '\r')"
 
-# Run from the project directory to avoid “wrong project” issues
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 dotnet run \
   --client-id="$ASSIGNR_CLIENT_ID" \
   --client-secret="$ASSIGNR_CLIENT_SECRET" \
-  --import="../Downloads/Schedule.txt" \
+  --import="$IMPORT_FILE" \
   --import-kind=arbiter \
-  --export-kind=assignr-csv \
-  --site-id=24586 \
-  --league="IHSA" \
-  --assignments=me \
-  --include-unassigned=false \
-  --my-name="Kyle Blocher" \
-  --tz=America/Chicago
+  --export-kind="$EXPORT_KIND" \
+  --site-id="$SITE_ID" \
+  --league="$LEAGUE_NAME" \
+  --assignments="$ASSIGNMENTS" \
+  --include-unassigned="$INCLUDE_UNASSIGNED" \
+  "${MY_NAME_ARGS[@]}" \
+  --tz="$TZ"

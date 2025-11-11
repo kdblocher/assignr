@@ -1,24 +1,32 @@
 set -euo pipefail
+
 : "${ASSIGNR_CLIENT_ID:?ASSIGNR_CLIENT_ID not set}"
 : "${ASSIGNR_CLIENT_SECRET:?ASSIGNR_CLIENT_SECRET not set}"
+: "${IMPORT_FILE:?IMPORT_FILE not set (path to your GotSport export)}"
+: "${SITE_ID:?SITE_ID not set (Assignr site id)}"
+: "${LEAGUE_NAME:?LEAGUE_NAME not set}"
 
-# Strip any CR characters if the vars were copied from a file with CRLF
+ASSIGNMENTS="${ASSIGNMENTS:-all}"
+INCLUDE_UNASSIGNED="${INCLUDE_UNASSIGNED:-true}"
+DEDUP="${DEDUP:-false}"
+TZ="${TZ:-America/Chicago}"
+EXPORT_KIND="${EXPORT_KIND:-assignr-csv}"
+
 ASSIGNR_CLIENT_ID="$(printf %s "$ASSIGNR_CLIENT_ID" | tr -d '\r')"
 ASSIGNR_CLIENT_SECRET="$(printf %s "$ASSIGNR_CLIENT_SECRET" | tr -d '\r')"
 
-# Run from the project directory to avoid “wrong project” issues
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 dotnet run \
   --client-id="$ASSIGNR_CLIENT_ID" \
   --client-secret="$ASSIGNR_CLIENT_SECRET" \
-  --import="../Downloads/IFC Fall Cup 2025 - Sheet1.csv" \
+  --import="$IMPORT_FILE" \
   --import-kind=gotsport \
-  --export-kind=assignr-csv \
-  --site-id=24586 \
-  --league="IFC 2025 Fall Cup" \
-  --assignments=all \
-  --include-unassigned=true \
-  --dedup=false \
-  --tz=America/Chicago
+  --export-kind="$EXPORT_KIND" \
+  --site-id="$SITE_ID" \
+  --league="$LEAGUE_NAME" \
+  --assignments="$ASSIGNMENTS" \
+  --include-unassigned="$INCLUDE_UNASSIGNED" \
+  --dedup="$DEDUP" \
+  --tz="$TZ"

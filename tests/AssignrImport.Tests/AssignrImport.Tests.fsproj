@@ -18,6 +18,8 @@
     <Compile Include="AssignrImport.Transform.Arbiter.Tests.fs" />
     <Compile Include="AssignrImport.Transform.GotSport.Tests.fs" />
     <Compile Include="AssignrImport.Transform.GameOfficials.Tests.fs" />
+    <Compile Include="AssignrImport.Cli.Tests.fs" />
+    <Compile Include="AssignrImport.VenueMatch.Tests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

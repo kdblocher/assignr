@@ -157,42 +157,42 @@ module GameOfficials =
             []
         else
 
-            let mutable acc: GameInput list = []
+            lines
+            |> List.fold
+                (fun acc line ->
+                    let cols = parseCsvLine line
 
-            for line in lines do
-                let cols = parseCsvLine line
+                    if isHeader cols then
+                        acc
+                    else
+                        match asRow cols with
+                        | None -> acc
+                        | Some r ->
+                            match tryParseDate r.Date, tryParseTime r.Time with
+                            | Some d, Some t ->
+                                let baseGame =
+                                    { Details =
+                                        { ID = r.GameNumber
+                                          Date = d.Date + t
+                                          Venue = r.Location
+                                          SubVenue = r.Resource
+                                          Home = r.Home
+                                          Away = r.Away
+                                          Gender = genderOf r.GenderText r.LevelText
+                                          Notes = "" }
+                                      AgeSequence = [ ageGroupOf r.AgeText r.LevelText ]
+                                      Officials = [] }
 
-                if not (isHeader cols) then
-                    match asRow cols with
-                    | None -> ()
-                    | Some r ->
-                        match tryParseDate r.Date, tryParseTime r.Time with
-                        | Some d, Some t ->
-                            let baseGame =
-                                { Details =
-                                    { ID = r.GameNumber
-                                      Date = d.Date + t
-                                      Venue = r.Location
-                                      SubVenue = r.Resource
-                                      Home = r.Home
-                                      Away = r.Away
-                                      Gender = genderOf r.GenderText r.LevelText
-                                      Notes = "" }
-                                  // GameOfficials doesn’t imply a split (always single instance)
-                                  AgeSequence = [ ageGroupOf r.AgeText r.LevelText ] // keep type happy; no split downstream
-                                  Officials = [] // no crew in this export
-                                }
+                                let notes = trimOrEmpty r.Description
 
-                            let notes = trimOrEmpty r.Description
+                                let game =
+                                    if String.IsNullOrWhiteSpace notes then
+                                        baseGame
+                                    else
+                                        { baseGame with
+                                            Details = { baseGame.Details with Notes = notes } }
 
-                            let game =
-                                if String.IsNullOrWhiteSpace notes then
-                                    baseGame
-                                else
-                                    { baseGame with
-                                        Details = { baseGame.Details with Notes = notes } }
-
-                            acc <- acc @ [ game ]
-                        | _ -> ()
-
-            acc
+                                game :: acc
+                            | _ -> acc)
+                []
+            |> List.rev

@@ -11,7 +11,6 @@ These tasks capture the cleanup items identified before open-sourcing the Assign
 
 ## Import / Transform Improvements
 
-- [ ] Optimize `Import.GameOfficials.read` to avoid O(n²) list appends.
 - [ ] Revisit GameOfficials transforms so `--include-unassigned=false` does not drop every match.
 - [ ] Decide whether to wire the venue canonicalization resolver back into the pipeline or remove it.
 

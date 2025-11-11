@@ -49,7 +49,7 @@ module Util =
 
     // Date-time helpers
     let stripParenDay (s: string) =
-        System.Text.RegularExpressions.Regex.Replace(s, @"\(\w+\)", "").Trim()
+        System.Text.RegularExpressions.Regex.Replace(s, @"\(\w+\)", "").Replace("  ", " ").Trim()
 
     let tryParseLocal (s: string) =
         let s' = stripParenDay s

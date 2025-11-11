@@ -4,47 +4,12 @@ namespace AssignrImport.Import
 open System
 open System.Globalization
 open System.IO
-open System.Text
 open System.Collections.Generic
-open AssignrImport.Core
 open System.Text.RegularExpressions
+open AssignrImport.Core
+open AssignrImport.Util
 
 module GotSport =
-
-    // --- tiny CSV (quotes, "" escapes) -> string[] ---
-    let private splitCsv (line: string) =
-        let acc = ResizeArray<string>()
-        let sb = StringBuilder()
-        let mutable i = 0
-        let mutable inQ = false
-
-        let flush () =
-            acc.Add(sb.ToString().Trim())
-            sb.Clear() |> ignore
-
-        while i < (if isNull line then 0 else line.Length) do
-            let c = line.[i]
-
-            if inQ then
-                if c = '"' then
-                    // escaped quote?
-                    if i + 1 < line.Length && line.[i + 1] = '"' then
-                        sb.Append('"') |> ignore
-                        i <- i + 1
-                    else
-                        inQ <- false
-                else
-                    sb.Append(c) |> ignore
-            else
-                match c with
-                | '"' -> inQ <- true
-                | ',' -> flush ()
-                | _ -> sb.Append(c) |> ignore
-
-            i <- i + 1
-
-        flush ()
-        acc.ToArray()
 
     // normalize a header key
     let private norm (s: string) =
@@ -166,7 +131,7 @@ module GotSport =
         if lines.Length = 0 then
             []
         else
-            let headers = splitCsv lines.[0]
+            let headers = parseCsvLine lines.[0] |> List.toArray
             let hdr = headerIndex headers
 
             // Common header aliases (your uploaded file included many of these)
@@ -193,7 +158,7 @@ module GotSport =
 
             [ for i in 1 .. lines.Length - 1 do
                   if not (String.IsNullOrWhiteSpace lines.[i]) then
-                      let row: string[] = splitCsv lines.[i]
+                      let row: string[] = parseCsvLine lines.[i] |> List.toArray
                       let gid = tryGet hdr idCols row
                       let gdate = tryGet hdr dateCols row |> Option.bind parseDate
                       let gtime = tryGet hdr timeCols row |> Option.bind parseTime

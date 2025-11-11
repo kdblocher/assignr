@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Compile Include="AssignrImport.Util.Tests.fs" />
+    <Compile Include="AssignrImport.Dedupe.Tests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

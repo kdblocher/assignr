@@ -6,10 +6,6 @@ These tasks capture the cleanup items identified before open-sourcing the Assign
 
 - [ ] Document packaging/distribution guidance (`dotnet publish`, optional tool manifest, etc.).
 
-## Import / Transform Improvements
-
-- [ ] Decide whether to wire the venue canonicalization resolver back into the pipeline or remove it.
-
 ## Pipeline & API Calls
 
 - [ ] Skip OAuth + Assignr fetches when the exporter does not need them (e.g., CSV + `--dedup=false`).

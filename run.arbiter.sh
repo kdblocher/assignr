@@ -11,6 +11,7 @@ INCLUDE_UNASSIGNED="${INCLUDE_UNASSIGNED:-false}"
 MY_NAME="${MY_NAME:-}"
 TZ="${TZ:-America/Chicago}"
 EXPORT_KIND="${EXPORT_KIND:-assignr-csv}"
+CANONICALIZE_VENUES="${CANONICALIZE_VENUES:-false}"
 
 if [[ "$ASSIGNMENTS" == "me" && -z "$MY_NAME" ]]; then
   echo "Set MY_NAME when ASSIGNMENTS=me."
@@ -40,4 +41,5 @@ dotnet run \
   --assignments="$ASSIGNMENTS" \
   --include-unassigned="$INCLUDE_UNASSIGNED" \
   "${MY_NAME_ARGS[@]}" \
+  --canonicalize-venues="$CANONICALIZE_VENUES" \
   --tz="$TZ"

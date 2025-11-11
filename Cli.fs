@@ -14,6 +14,7 @@ module Cli =
           assignments: AssignMode
           includeUnassigned: bool
           dedup: bool
+          canonicalizeVenues: bool
           myName: string option
           clientId: string
           clientSecret: string
@@ -57,6 +58,8 @@ module Cli =
     let parse (argv: string array) : CliArgs =
         let parseStrOpt arg = parseStrOpt arg argv
         let parseBoolOpt arg = parseBoolOpt arg argv
+        let parseBoolOptWithDefault dv arg =
+            parseOpt (fun v -> v.ToLowerInvariant() = "true") dv arg argv
         let parseOpt parser dv arg = parseOpt parser dv arg argv
 
         let req arg =
@@ -88,6 +91,7 @@ module Cli =
           assignments = assignments
           includeUnassigned = parseBoolOpt "include-unassigned"
           dedup = parseBoolOpt "dedup"
+          canonicalizeVenues = parseBoolOptWithDefault false "canonicalize-venues"
           myName = myName
           clientId = envOr "client-id" "ASSIGNR_CLIENT_ID"
           clientSecret = envOr "client-secret" "ASSIGNR_CLIENT_SECRET"
@@ -110,7 +114,7 @@ module Cli =
 
     let toLogString (c: CliArgs) =
         sprintf
-            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%b dedup=%b myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
+            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%b dedup=%b canonicalizeVenues=%b myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
             c.siteId
             c.league
             c.tzId
@@ -118,6 +122,7 @@ module Cli =
             c.assignments
             c.includeUnassigned
             c.dedup
+            c.canonicalizeVenues
             (defaultArg c.myName "(none)")
             c.importKind
             c.importPath

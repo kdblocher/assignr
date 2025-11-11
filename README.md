@@ -41,6 +41,9 @@ dotnet run -- \
 ```
 See `Cli.fs` for the full set of switches (`--venue`, `--csv-output`, `--dedup`, etc.).
 
+#### Helpful flags
+- `--canonicalize-venues=true` fetches Assignr venues once and fuzzy-maps imported venue strings to canonical names before dedupe/export.
+
 ### Helper scripts
 Each `run.*.sh` script now expects `ASSIGNR_CLIENT_ID`, `ASSIGNR_CLIENT_SECRET`, and an `IMPORT_FILE` specific to that importer. Example:
 ```bash

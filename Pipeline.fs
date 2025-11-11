@@ -63,16 +63,17 @@ module Pipeline =
 
         use http = Http.mkClient token
 
-        // // Fetch Assignr venues once
-        // let venues =
-        //     Api.Assignr.listVenues http cli.siteId
-        //     |> Async.AwaitTask
-        //     |> Async.RunSynchronously
+        let instances =
+            if cli.canonicalizeVenues then
+                let venues =
+                    Api.Assignr.listVenues http cli.siteId
+                    |> Async.AwaitTask
+                    |> Async.RunSynchronously
 
-        // // Build resolver (tweak 0.5 if you want to be stricter/looser)
-        // let resolveVenue = VenueMatch.mkResolver venues 0.5
-
-        // let instances = canonicalizeVenues resolveVenue instances
+                let resolveVenue = VenueMatch.mkResolver venues 0.5
+                canonicalizeVenues resolveVenue instances
+            else
+                instances
 
         // 3) Dedupe via Assignr API (unchanged)
         let tz = TimeZoneInfo.FindSystemTimeZoneById(cli.tzId)

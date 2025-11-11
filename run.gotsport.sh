@@ -11,6 +11,7 @@ INCLUDE_UNASSIGNED="${INCLUDE_UNASSIGNED:-true}"
 DEDUP="${DEDUP:-false}"
 TZ="${TZ:-America/Chicago}"
 EXPORT_KIND="${EXPORT_KIND:-assignr-csv}"
+CANONICALIZE_VENUES="${CANONICALIZE_VENUES:-false}"
 
 ASSIGNR_CLIENT_ID="$(printf %s "$ASSIGNR_CLIENT_ID" | tr -d '\r')"
 ASSIGNR_CLIENT_SECRET="$(printf %s "$ASSIGNR_CLIENT_SECRET" | tr -d '\r')"
@@ -29,4 +30,5 @@ dotnet run \
   --assignments="$ASSIGNMENTS" \
   --include-unassigned="$INCLUDE_UNASSIGNED" \
   --dedup="$DEDUP" \
+  --canonicalize-venues="$CANONICALIZE_VENUES" \
   --tz="$TZ"

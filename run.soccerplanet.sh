@@ -10,6 +10,7 @@ set -euo pipefail
 INCLUDE_UNASSIGNED="${INCLUDE_UNASSIGNED:-true}"
 TZ="${TZ:-America/Chicago}"
 EXPORT_KIND="${EXPORT_KIND:-assignr-csv}"
+CANONICALIZE_VENUES="${CANONICALIZE_VENUES:-false}"
 
 ASSIGNR_CLIENT_ID="$(printf %s "$ASSIGNR_CLIENT_ID" | tr -d '\r')"
 ASSIGNR_CLIENT_SECRET="$(printf %s "$ASSIGNR_CLIENT_SECRET" | tr -d '\r')"
@@ -27,4 +28,5 @@ dotnet run \
   --league="$LEAGUE_NAME" \
   --venue="$VENUE_NAME" \
   --include-unassigned="$INCLUDE_UNASSIGNED" \
+  --canonicalize-venues="$CANONICALIZE_VENUES" \
   --tz="$TZ"

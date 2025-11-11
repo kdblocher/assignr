@@ -55,11 +55,13 @@ module Cli =
 
     let private parseBoolOpt = parseOpt (fun v -> v.ToLowerInvariant() = "true") true
 
-    let parse (argv: string array) : CliArgs =
+    let parseWithEnv (getEnv: string -> string option) (argv: string array) : CliArgs =
         let parseStrOpt arg = parseStrOpt arg argv
         let parseBoolOpt arg = parseBoolOpt arg argv
+
         let parseBoolOptWithDefault dv arg =
             parseOpt (fun v -> v.ToLowerInvariant() = "true") dv arg argv
+
         let parseOpt parser dv arg = parseOpt parser dv arg argv
 
         let req arg =
@@ -70,9 +72,8 @@ module Cli =
         let envOr name envVar =
             parseStrOpt name
             |> Option.defaultWith (fun () ->
-                let v = System.Environment.GetEnvironmentVariable envVar
-
-                norm v
+                getEnv envVar
+                |> Option.bind norm
                 |> Option.defaultWith (fun () -> failwithf "Missing --%s or %s" name envVar))
 
         let assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"
@@ -99,6 +100,8 @@ module Cli =
           importKind = req "import-kind" |> parseImportKind
           exportKind = req "export-kind" |> parseExportKind
           csvOutput = parseStrOpt "csv-output" }
+
+    let parse = parseWithEnv (System.Environment.GetEnvironmentVariable >> Option.ofObj)
 
     // ---- pretty CLI logging (with secrets masked) ----
     let private mask (s: string) =

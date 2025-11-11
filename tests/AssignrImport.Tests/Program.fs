@@ -1,3 +1,6 @@
-module Program =
-    [<EntryPoint>]
-    let main _ = 0
+module Program
+
+open Expecto
+
+[<EntryPoint>]
+let main = runTestsInAssemblyWithCLIArgs []

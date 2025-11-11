@@ -9,17 +9,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="AssignrImport.Util.Tests.fs" />
-    <Compile Include="AssignrImport.Dedupe.Tests.fs" />
-    <Compile Include="AssignrImport.Import.GameOfficials.Tests.fs" />
-    <Compile Include="AssignrImport.Import.GotSport.Tests.fs" />
-    <Compile Include="AssignrImport.Import.Arbiter.Tests.fs" />
-    <Compile Include="AssignrImport.Export.AssignrCsv.Tests.fs" />
-    <Compile Include="AssignrImport.Transform.Arbiter.Tests.fs" />
-    <Compile Include="AssignrImport.Transform.GotSport.Tests.fs" />
-    <Compile Include="AssignrImport.Transform.GameOfficials.Tests.fs" />
-    <Compile Include="AssignrImport.Cli.Tests.fs" />
-    <Compile Include="AssignrImport.VenueMatch.Tests.fs" />
+    <Compile Include="Util.Tests.fs" />
+    <Compile Include="Dedupe.Tests.fs" />
+    <Compile Include="Import.GameOfficials.Tests.fs" />
+    <Compile Include="Import.GotSport.Tests.fs" />
+    <Compile Include="Import.Arbiter.Tests.fs" />
+    <Compile Include="Export.AssignrCsv.Tests.fs" />
+    <Compile Include="Transform.Arbiter.Tests.fs" />
+    <Compile Include="Transform.GotSport.Tests.fs" />
+    <Compile Include="Transform.GameOfficials.Tests.fs" />
+    <Compile Include="Cli.Tests.fs" />
+    <Compile Include="VenueMatch.Tests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

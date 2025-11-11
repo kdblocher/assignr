@@ -29,7 +29,7 @@ dotnet restore
 **3. Run the import**
 
 ```
-dotnet run -- \
+dotnet run --project src/AssignrImport.fsproj -- \
   --client-id="$ASSIGNR_CLIENT_ID" \
   --client-secret="$ASSIGNR_CLIENT_SECRET" \
   --site-id=12345 \

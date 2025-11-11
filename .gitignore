@@ -11,3 +11,4 @@ bin
 !.paket/paket.bootstrapper.exe
 .ionide/
 .fake
+assignr-upload.csv

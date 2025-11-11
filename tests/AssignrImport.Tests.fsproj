@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\AssignrImport.fsproj" />
+    <ProjectReference Include="..\src\AssignrImport.fsproj" />
   </ItemGroup>
 
 </Project>

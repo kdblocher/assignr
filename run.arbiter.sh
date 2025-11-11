@@ -31,7 +31,7 @@ ASSIGNR_CLIENT_SECRET="$(printf %s "$ASSIGNR_CLIENT_SECRET" | tr -d '\r')"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-dotnet run \
+dotnet run --project src/AssignrImport.fsproj -- \
   --client-id="$ASSIGNR_CLIENT_ID" \
   --client-secret="$ASSIGNR_CLIENT_SECRET" \
   --import="$IMPORT_FILE" \

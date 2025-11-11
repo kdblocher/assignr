@@ -3,11 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "AssignrImport", "AssignrImport.fsproj", "{8DC713E3-0193-47E4-8142-ADF15926BAB2}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "AssignrImport", "src\AssignrImport.fsproj", "{238518E2-B0BA-43C4-82AB-E64937C9176C}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{60704AF0-4A1A-417B-B3F2-D6F4CA2FC66B}"
-EndProject
-Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "AssignrImport.Tests", "tests\AssignrImport.Tests\AssignrImport.Tests.fsproj", "{01CC1AFD-09E2-44AB-A8B8-86DB3A8ACF30}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "AssignrImport.Tests", "tests\AssignrImport.Tests.fsproj", "{D684F580-A0A0-46AF-A874-76019069B5EE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -18,16 +16,13 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{8DC713E3-0193-47E4-8142-ADF15926BAB2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8DC713E3-0193-47E4-8142-ADF15926BAB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8DC713E3-0193-47E4-8142-ADF15926BAB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8DC713E3-0193-47E4-8142-ADF15926BAB2}.Release|Any CPU.Build.0 = Release|Any CPU
-		{01CC1AFD-09E2-44AB-A8B8-86DB3A8ACF30}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{01CC1AFD-09E2-44AB-A8B8-86DB3A8ACF30}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{01CC1AFD-09E2-44AB-A8B8-86DB3A8ACF30}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{01CC1AFD-09E2-44AB-A8B8-86DB3A8ACF30}.Release|Any CPU.Build.0 = Release|Any CPU
-	EndGlobalSection
-	GlobalSection(NestedProjects) = preSolution
-		{01CC1AFD-09E2-44AB-A8B8-86DB3A8ACF30} = {60704AF0-4A1A-417B-B3F2-D6F4CA2FC66B}
+		{238518E2-B0BA-43C4-82AB-E64937C9176C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{238518E2-B0BA-43C4-82AB-E64937C9176C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{238518E2-B0BA-43C4-82AB-E64937C9176C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{238518E2-B0BA-43C4-82AB-E64937C9176C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D684F580-A0A0-46AF-A874-76019069B5EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D684F580-A0A0-46AF-A874-76019069B5EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D684F580-A0A0-46AF-A874-76019069B5EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D684F580-A0A0-46AF-A874-76019069B5EE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

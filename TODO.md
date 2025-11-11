@@ -2,10 +2,6 @@
 
 These tasks capture the cleanup items identified before open-sourcing the Assignr importer.
 
-## Documentation & Repo Hygiene
-
-- [ ] Document packaging/distribution guidance (`dotnet publish`, optional tool manifest, etc.).
-
 ## Quality Gates
 
 - [ ] Add unit tests for low-level helpers (`Util.parseCsvLine`, Arbiter/GameOfficials parsers, dedupe logic).

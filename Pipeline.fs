@@ -43,7 +43,9 @@ module Pipeline =
             | ImportKind.GotSport -> raw |> List.collect (Transform.GotSport.expand cli)
 
         let instances =
-            if cli.includeUnassigned then
+            if cli.includeUnassigned || cli.importKind = ImportKind.GameOfficials then
+                // GameOfficials exports never include assigned crews, so honor them even when
+                // --include-unassigned=false to avoid dropping the entire import.
                 instances
             else
                 let kept =

@@ -5,6 +5,14 @@ open AssignrImport.Ports
 
 module Cli =
 
+    type MissingValueRequest =
+        { Arg: string
+          ConfigKey: string option
+          EnvVar: string option
+          DefaultValue: string option }
+
+    type MissingValueResolver = MissingValueRequest -> string option
+
     type CliArgs =
         { siteId: string
           league: string
@@ -55,53 +63,157 @@ module Cli =
 
     let private parseBoolOpt = parseOpt (fun v -> v.ToLowerInvariant() = "true") true
 
-    let parseWithEnv (getEnv: string -> string option) (argv: string array) : CliArgs =
+    let private parseBoolString (value: string) =
+        match value.Trim().ToLowerInvariant() with
+        | "true"
+        | "1"
+        | "yes"
+        | "y" -> true
+        | "false"
+        | "0"
+        | "no"
+        | "n" -> false
+        | _ -> failwithf "Invalid boolean value '%s' (use true/false)" value
+
+    let private parseCore
+        (getConfig: string -> string option)
+        (getEnv: string -> string option)
+        (resolveMissing: MissingValueResolver)
+        (argv: string array)
+        : CliArgs =
         let parseStrOpt arg = parseStrOpt arg argv
-        let parseBoolOpt arg = parseBoolOpt arg argv
 
-        let parseBoolOptWithDefault dv arg =
-            parseOpt (fun v -> v.ToLowerInvariant() = "true") dv arg argv
+        let configValue key = key |> Option.bind (fun k -> getConfig k |> Option.bind norm)
 
-        let parseOpt parser dv arg = parseOpt parser dv arg argv
+        let resolve request err =
+            resolveMissing request
+            |> Option.bind norm
+            |> Option.orElse request.DefaultValue
+            |> Option.defaultWith err
 
-        let req arg =
+        let requestValue arg configKey envVar fallbackDefault error =
             match parseStrOpt arg with
             | Some v -> v
-            | None -> failwithf "Missing --%s" arg
+            | None ->
+                resolve
+                    { Arg = arg
+                      ConfigKey = configKey
+                      EnvVar = envVar
+                      DefaultValue =
+                        (configValue configKey)
+                        |> Option.orElse (envVar |> Option.bind (fun name -> getEnv name |> Option.bind norm))
+                        |> Option.orElse fallbackDefault }
+                    error
 
-        let envOr name envVar =
-            parseStrOpt name
-            |> Option.defaultWith (fun () ->
-                getEnv envVar
-                |> Option.bind norm
-                |> Option.defaultWith (fun () -> failwithf "Missing --%s or %s" name envVar))
-
-        let assignments = parseOpt parseAssignMode AssignMode.AssignNone "assignments"
+        let assignments =
+            match parseStrOpt "assignments" with
+            | Some v -> parseAssignMode v
+            | None ->
+                configValue (Some "assignments")
+                |> Option.map parseAssignMode
+                |> Option.defaultValue AssignMode.AssignNone
 
         let myName =
-            (match assignments with
-             | AssignMode.AssignMe -> req >> Some
-             | _ -> parseStrOpt)
-                "my-name"
+            match assignments with
+            | AssignMode.AssignMe ->
+                requestValue
+                    "my-name"
+                    (Some "myName")
+                    None
+                    None
+                    (fun () -> failwith "Missing --my-name or config 'myName' when --assignments=me")
+                |> Some
+            | _ ->
+                parseStrOpt "my-name"
+                |> Option.orElse (configValue (Some "myName"))
 
-        { siteId = req "site-id"
-          league = req "league"
-          venue = parseStrOpt "venue"
-          tzId = parseStrOpt "tz" |> Option.defaultValue "America/Chicago"
-          dryRun = parseBoolOpt "dry-run"
+        let boolWithConfig arg configKey defaultValue =
+            let raw =
+                match parseStrOpt arg with
+                | Some v -> Some v
+                | None -> configValue configKey
+
+            raw
+            |> Option.map parseBoolString
+            |> Option.defaultValue defaultValue
+
+        let requestWithDefault arg configKey fallback =
+            requestValue arg configKey None (Some fallback) (fun () -> fallback)
+
+        { siteId =
+            requestValue
+                "site-id"
+                (Some "siteId")
+                None
+                None
+                (fun () -> failwith "Missing --site-id or config 'siteId'")
+          league =
+            requestValue
+                "league"
+                (Some "league")
+                None
+                None
+                (fun () -> failwith "Missing --league or config 'league'")
+          venue =
+            parseStrOpt "venue"
+            |> Option.orElse (configValue (Some "venue"))
+          tzId =
+            requestWithDefault "tz" (Some "tz") "America/Chicago"
+          dryRun = boolWithConfig "dry-run" (Some "dryRun") true
           assignments = assignments
-          includeUnassigned = parseBoolOpt "include-unassigned"
-          dedup = parseBoolOpt "dedup"
-          canonicalizeVenues = parseBoolOptWithDefault false "canonicalize-venues"
+          includeUnassigned = boolWithConfig "include-unassigned" (Some "includeUnassigned") true
+          dedup = boolWithConfig "dedup" (Some "dedup") true
+          canonicalizeVenues = boolWithConfig "canonicalize-venues" (Some "canonicalizeVenues") false
           myName = myName
-          clientId = envOr "client-id" "ASSIGNR_CLIENT_ID"
-          clientSecret = envOr "client-secret" "ASSIGNR_CLIENT_SECRET"
-          importPath = req "import"
-          importKind = req "import-kind" |> parseImportKind
-          exportKind = req "export-kind" |> parseExportKind
-          csvOutput = parseStrOpt "csv-output" }
+          clientId =
+            requestValue
+                "client-id"
+                None
+                (Some "ASSIGNR_CLIENT_ID")
+                None
+                (fun () -> failwithf "Missing --client-id or %s" "ASSIGNR_CLIENT_ID")
+          clientSecret =
+            requestValue
+                "client-secret"
+                None
+                (Some "ASSIGNR_CLIENT_SECRET")
+                None
+                (fun () -> failwithf "Missing --client-secret or %s" "ASSIGNR_CLIENT_SECRET")
+          importPath =
+            requestValue
+                "import"
+                (Some "importPath")
+                None
+                None
+                (fun () -> failwith "Missing --import or config 'importPath'")
+          importKind =
+            requestValue
+                "import-kind"
+                (Some "importKind")
+                None
+                None
+                (fun () -> failwith "Missing --import-kind or config 'importKind'")
+            |> parseImportKind
+          exportKind =
+            requestValue
+                "export-kind"
+                (Some "exportKind")
+                None
+                None
+                (fun () -> failwith "Missing --export-kind or config 'exportKind'")
+            |> parseExportKind
+          csvOutput =
+            parseStrOpt "csv-output"
+            |> Option.orElse (configValue (Some "csvOutput")) }
 
-    let parse = parseWithEnv (System.Environment.GetEnvironmentVariable >> Option.ofObj)
+    let parseWithResolver getConfig getEnv resolver argv = parseCore getConfig getEnv resolver argv
+
+    let parseWithSources getConfig getEnv argv = parseCore getConfig getEnv (fun _ -> None) argv
+
+    let parse =
+        parseWithSources
+            (fun _ -> None)
+            (System.Environment.GetEnvironmentVariable >> Option.ofObj)
 
     // ---- pretty CLI logging (with secrets masked) ----
     let private mask (s: string) =

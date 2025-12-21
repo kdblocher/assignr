@@ -18,7 +18,7 @@ then upload directly to Assignr or produce a CSV you can import yourself.
 cp .env.example .env
 ```
 
-Fill in `ASSIGNR_CLIENT_ID` and `ASSIGNR_CLIENT_SECRET`, or export them in your shell.
+Fill in `ASSIGNR_CLIENT_ID` and `ASSIGNR_CLIENT_SECRET`, or export them in your shell. Non-secret defaults will be captured in `assignr.config.yaml` the first time you run the importer interactively.
 
 **Run one of the helper scripts**
 
@@ -49,3 +49,14 @@ IMPORT_FILE="$HOME/Downloads/Game Officials Export.csv" \
 - `--canonicalize-venues=true` – fetches venues from Assignr and fuzzy-matches imported venue text.
 - `--assignments=me --my-name="Your Name"` – only keep your name in the crew assignments.
 - `--dedup=false` – skip duplicate detection if you want to re-import everything.
+
+## Configuration + Interactive CLI
+
+Non-secret defaults live in `assignr.config.yaml` at the repo root (change the location with `ASSIGNR_CONFIG_FILE`). Running `dotnet run --project src/AssignrImport.fsproj --` (or any helper script) resolves values in this order:
+
+1. CLI flags such as `--site-id=...`
+2. `assignr.config.yaml`
+3. Environment variables (only `ASSIGNR_CLIENT_ID` / `ASSIGNR_CLIENT_SECRET`)
+4. Built-in defaults (e.g., timezone)
+
+If something is still missing, the CLI prompts you. Enum inputs render numbered options (`1) Arbiter`, `2) GameOfficials`, `3) GotSport`), booleans use `Y/N`, and secrets are masked while you type—they are *not* written to disk. Every non-secret answer you provide is immediately saved back into `assignr.config.yaml`, so even if you cancel partway through, earlier responses are preserved for next time. Add `--non-interactive` if you are scripting or running in CI and prefer the fail-fast behavior. You can also edit `assignr.config.yaml` by hand to seed or tweak defaults.

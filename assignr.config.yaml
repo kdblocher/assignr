@@ -1,5 +1,6 @@
+dedup: false
 exportKind: assignr-csv
 importKind: gameofficials
-importPath: /Users/kyleblocher/Downloads/Game Officials Export(1).csv
+importPath: /Users/kyleblocher/Downloads/Game Officials Export(17).csv
 league: Soccer Planet
 siteId: 24586

@@ -83,7 +83,8 @@ module Cli =
         : CliArgs =
         let parseStrOpt arg = parseStrOpt arg argv
 
-        let configValue key = key |> Option.bind (fun k -> getConfig k |> Option.bind norm)
+        let configValue key =
+            key |> Option.bind (fun k -> getConfig k |> Option.bind norm)
 
         let resolve request err =
             resolveMissing request
@@ -116,16 +117,10 @@ module Cli =
         let myName =
             match assignments with
             | AssignMode.AssignMe ->
-                requestValue
-                    "my-name"
-                    (Some "myName")
-                    None
-                    None
-                    (fun () -> failwith "Missing --my-name or config 'myName' when --assignments=me")
+                requestValue "my-name" (Some "myName") None None (fun () ->
+                    failwith "Missing --my-name or config 'myName' when --assignments=me")
                 |> Some
-            | _ ->
-                parseStrOpt "my-name"
-                |> Option.orElse (configValue (Some "myName"))
+            | _ -> parseStrOpt "my-name" |> Option.orElse (configValue (Some "myName"))
 
         let boolWithConfig arg configKey defaultValue =
             let raw =
@@ -133,32 +128,17 @@ module Cli =
                 | Some v -> Some v
                 | None -> configValue configKey
 
-            raw
-            |> Option.map parseBoolString
-            |> Option.defaultValue defaultValue
+            raw |> Option.map parseBoolString |> Option.defaultValue defaultValue
 
         let requestWithDefault arg configKey fallback =
             requestValue arg configKey None (Some fallback) (fun () -> fallback)
 
         { siteId =
-            requestValue
-                "site-id"
-                (Some "siteId")
-                None
-                None
-                (fun () -> failwith "Missing --site-id or config 'siteId'")
+            requestValue "site-id" (Some "siteId") None None (fun () -> failwith "Missing --site-id or config 'siteId'")
           league =
-            requestValue
-                "league"
-                (Some "league")
-                None
-                None
-                (fun () -> failwith "Missing --league or config 'league'")
-          venue =
-            parseStrOpt "venue"
-            |> Option.orElse (configValue (Some "venue"))
-          tzId =
-            requestWithDefault "tz" (Some "tz") "America/Chicago"
+            requestValue "league" (Some "league") None None (fun () -> failwith "Missing --league or config 'league'")
+          venue = parseStrOpt "venue" |> Option.orElse (configValue (Some "venue"))
+          tzId = requestWithDefault "tz" (Some "tz") "America/Chicago"
           dryRun = boolWithConfig "dry-run" (Some "dryRun") true
           assignments = assignments
           includeUnassigned = boolWithConfig "include-unassigned" (Some "includeUnassigned") true
@@ -166,54 +146,32 @@ module Cli =
           canonicalizeVenues = boolWithConfig "canonicalize-venues" (Some "canonicalizeVenues") false
           myName = myName
           clientId =
-            requestValue
-                "client-id"
-                None
-                (Some "ASSIGNR_CLIENT_ID")
-                None
-                (fun () -> failwithf "Missing --client-id or %s" "ASSIGNR_CLIENT_ID")
+            requestValue "client-id" None (Some "ASSIGNR_CLIENT_ID") None (fun () ->
+                failwithf "Missing --client-id or %s" "ASSIGNR_CLIENT_ID")
           clientSecret =
-            requestValue
-                "client-secret"
-                None
-                (Some "ASSIGNR_CLIENT_SECRET")
-                None
-                (fun () -> failwithf "Missing --client-secret or %s" "ASSIGNR_CLIENT_SECRET")
+            requestValue "client-secret" None (Some "ASSIGNR_CLIENT_SECRET") None (fun () ->
+                failwithf "Missing --client-secret or %s" "ASSIGNR_CLIENT_SECRET")
           importPath =
-            requestValue
-                "import"
-                (Some "importPath")
-                None
-                None
-                (fun () -> failwith "Missing --import or config 'importPath'")
+            requestValue "import" (Some "importPath") None None (fun () ->
+                failwith "Missing --import or config 'importPath'")
           importKind =
-            requestValue
-                "import-kind"
-                (Some "importKind")
-                None
-                None
-                (fun () -> failwith "Missing --import-kind or config 'importKind'")
+            requestValue "import-kind" (Some "importKind") None None (fun () ->
+                failwith "Missing --import-kind or config 'importKind'")
             |> parseImportKind
           exportKind =
-            requestValue
-                "export-kind"
-                (Some "exportKind")
-                None
-                None
-                (fun () -> failwith "Missing --export-kind or config 'exportKind'")
+            requestValue "export-kind" (Some "exportKind") None None (fun () ->
+                failwith "Missing --export-kind or config 'exportKind'")
             |> parseExportKind
-          csvOutput =
-            parseStrOpt "csv-output"
-            |> Option.orElse (configValue (Some "csvOutput")) }
+          csvOutput = parseStrOpt "csv-output" |> Option.orElse (configValue (Some "csvOutput")) }
 
-    let parseWithResolver getConfig getEnv resolver argv = parseCore getConfig getEnv resolver argv
+    let parseWithResolver getConfig getEnv resolver argv =
+        parseCore getConfig getEnv resolver argv
 
-    let parseWithSources getConfig getEnv argv = parseCore getConfig getEnv (fun _ -> None) argv
+    let parseWithSources getConfig getEnv argv =
+        parseCore getConfig getEnv (fun _ -> None) argv
 
     let parse =
-        parseWithSources
-            (fun _ -> None)
-            (System.Environment.GetEnvironmentVariable >> Option.ofObj)
+        parseWithSources (fun _ -> None) (System.Environment.GetEnvironmentVariable >> Option.ofObj)
 
     // ---- pretty CLI logging (with secrets masked) ----
     let private mask (s: string) =

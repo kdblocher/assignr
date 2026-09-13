@@ -19,6 +19,7 @@
     <Compile Include="Import.Arbiter.fs" />
     <Compile Include="Import.GameOfficials.fs" />
     <Compile Include="Import.GotSport.fs" />
+    <Compile Include="Import.Alliance.fs" />
     <Compile Include="Dedupe.fs" />
     <Compile Include="AssignrApi.fs" />
     <Compile Include="Export.Assignr.fs" />
@@ -26,6 +27,7 @@
     <Compile Include="Transform.Arbiter.fs" />
     <Compile Include="Transform.GameOfficials.fs" />
     <Compile Include="Transform.GotSport.fs" />
+    <Compile Include="Transform.Alliance.fs" />
     <Compile Include="VenueMatch.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Program.fs" />

@@ -46,7 +46,8 @@ module Interactive =
         | "import-kind" ->
             [ { Value = "arbiter"; Label = "1) Arbiter (TXT export)" }
               { Value = "gameofficials"; Label = "2) GameOfficials" }
-              { Value = "gotsport"; Label = "3) GotSport" } ]
+              { Value = "gotsport"; Label = "3) GotSport" }
+              { Value = "alliance"; Label = "4) Alliance friendlies (CSV grid)" } ]
             |> Some
         | "export-kind" ->
             [ { Value = "assignr-api"; Label = "1) Assignr API (create games immediately)" }

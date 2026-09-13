@@ -14,6 +14,7 @@ module Ports =
         | Arbiter
         | GameOfficials
         | GotSport
+        | Alliance
 
     type ExportKind =
         | AssignrApiExport

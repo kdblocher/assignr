@@ -33,6 +33,7 @@ module Pipeline =
                 | ImportKind.Arbiter -> Import.Arbiter.read
                 | ImportKind.GameOfficials -> Import.GameOfficials.read
                 | ImportKind.GotSport -> Import.GotSport.read
+                | ImportKind.Alliance -> Import.Alliance.read
 
             let raw = importer cli.importPath cli.myName
 
@@ -42,11 +43,16 @@ module Pipeline =
                 | ImportKind.Arbiter -> raw |> List.collect (Transform.Arbiter.expand cli)
                 | ImportKind.GameOfficials -> raw |> List.collect (Transform.GameOfficials.expand cli)
                 | ImportKind.GotSport -> raw |> List.collect (Transform.GotSport.expand cli)
+                | ImportKind.Alliance -> raw |> List.collect (Transform.Alliance.expand cli)
 
             let filteredInstances =
-                if cli.includeUnassigned || cli.importKind = ImportKind.GameOfficials then
-                    // GameOfficials exports never include assigned crews, so honor them even when
-                    // --include-unassigned=false to avoid dropping the entire import.
+                if
+                    cli.includeUnassigned
+                    || cli.importKind = ImportKind.GameOfficials
+                    || cli.importKind = ImportKind.Alliance
+                then
+                    // GameOfficials and Alliance imports never include assigned crews, so honor
+                    // them even when --include-unassigned=false to avoid dropping the entire import.
                     instances
                 else
                     let kept =

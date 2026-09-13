@@ -43,6 +43,7 @@ module Cli =
         | "arbiter" -> ImportKind.Arbiter
         | "gameofficials" -> ImportKind.GameOfficials
         | "gotsport" -> ImportKind.GotSport
+        | "alliance" -> ImportKind.Alliance
         | x -> failwithf "Unknown --import-kind '%s'" x
 
     let private parseExportKind (s: string) =

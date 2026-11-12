@@ -50,6 +50,9 @@ let private gotSportTests =
           testCase "defaults to solo for U8 when no officials" (fun _ ->
               let inst = Transform.GotSport.expand (mkCli AssignMode.AssignAll None) (mkGame (AgeGroup.Other "U8G") []) |> List.head
               Expect.equal inst.Pattern (Pattern.Solo "") "solo default")
+          testCase "defaults to dual for U9 when no officials" (fun _ ->
+              let inst = Transform.GotSport.expand (mkCli AssignMode.AssignAll None) (mkGame (AgeGroup.Other "U9G") []) |> List.head
+              Expect.equal inst.Pattern (Pattern.Dual("", "")) "dual default")
           testCase "assignment me keeps only requested name" (fun _ ->
               let officials = [ Role.Referee, "Casey"; Role.AssistantReferee, "Blair" ]
               let cli = mkCli AssignMode.AssignMe (Some "Blair")

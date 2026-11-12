@@ -40,8 +40,8 @@ module GotSport =
 
     let private decidePattern (ageGroup: AgeGroup) : Pattern =
         match ageGroup with
-        | AgeGroup.Other s when s.StartsWith("U8") || s.StartsWith("U9") -> Pattern.Solo("")
-        | AgeGroup.Other s when s.StartsWith("U10") -> Pattern.Dual("", "")
+        | AgeGroup.Other s when s.StartsWith("U8") -> Pattern.Solo("")
+        | AgeGroup.Other s when s.StartsWith("U9") || s.StartsWith("U10") -> Pattern.Dual("", "")
         | _ -> Pattern.Triple("", "", "")
 
     let private patternOf (ageGroup: AgeGroup) (names: string list) =

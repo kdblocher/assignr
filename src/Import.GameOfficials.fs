@@ -60,9 +60,10 @@ module GameOfficials =
         else
             let t = s.Trim().ToLowerInvariant()
 
-            if Regex.IsMatch(t, @"^\s*b\s*[-\s]") || t.Contains("boys") || t.Contains("men") then
+            // Leading "A - " / "B - " in DaySmart levels are division tiers, not genders
+            if Regex.IsMatch(t, @"\b(boys?|men'?s?)\b") then
                 Gender.Boys
-            elif Regex.IsMatch(t, @"^\s*g\s*[-\s]") || t.Contains("girls") || t.Contains("women") then
+            elif Regex.IsMatch(t, @"\b(girls?|women'?s?)\b") then
                 Gender.Girls
             elif t.Contains("coed") then
                 Gender.Coed

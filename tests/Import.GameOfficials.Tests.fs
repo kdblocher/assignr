@@ -70,6 +70,16 @@ let private mkGameTests =
               let csv = String.concat "\n" [ sampleHeader; sampleRow; sampleHeader; sampleRowNoDesc ]
               let games = withTempFile csv (fun path -> GameOfficials.read path None)
               Expect.equal (games |> List.map (fun g -> g.Details.ID)) [ "42"; "43" ] "order preserved")
+          testCase "treats lettered division levels as tiers, not genders" (fun _ ->
+              let rowB = "44,11/16/2026,07:00pm,Adult,B - Intermediate,Coed,Soccer Planet,Indoor Field 1,,Home,Away,-"
+              let csv = String.concat "\n" [ sampleHeader; rowB ]
+              let games = withTempFile csv (fun path -> GameOfficials.read path None)
+              Expect.equal games.Head.Details.Gender Gender.Coed "B tier stays coed")
+          testCase "level can still narrow coed to a gender" (fun _ ->
+              let rowMen = "45,11/16/2026,07:00pm,Adult,Men's Open,Coed,Soccer Planet,Indoor Field 1,,Home,Away,-"
+              let csv = String.concat "\n" [ sampleHeader; rowMen ]
+              let games = withTempFile csv (fun path -> GameOfficials.read path None)
+              Expect.equal games.Head.Details.Gender Gender.Boys "men's level is boys")
           testCase "ignores extra columns" (fun _ ->
               let rowExtra = sampleRow + ",Extra"
               let csv = String.concat "\n" [ sampleHeader; rowExtra ]

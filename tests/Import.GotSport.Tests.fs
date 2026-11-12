@@ -61,6 +61,10 @@ let private importTests =
                   "12,11/11/2025,10:00,Complex,Pitch 12B,Home,Away,U14,Girls,,Ref,AR1,AR2"
               let games = runImport [ header; rowField ]
               Expect.equal games.Head.Details.SubVenue "12B" "field normalized")
+          testCase "maps HS divisions to U19" (fun _ ->
+              let hs = "33,9/18/2026,5:30 PM,Rantoul,Field 14,VC Academy,Illinois FC,HS Girls,f,,,,"
+              let games = runImport [ header; hs ]
+              Expect.equal games.Head.AgeSequence [ AgeGroup.Other "U19" ] "HS is U19")
           testCase "captures optional fourth official" (fun _ ->
               let hdr = header + ",4th Official"
               let rowWithFourth = row + ",Fourth"

@@ -105,6 +105,9 @@ module GotSport =
             AgeGroup.Varsity
         elif d = "jv" || d.Contains("junior varsity") then
             AgeGroup.JV
+        elif Regex.IsMatch(d, @"\bhs\b") || d.Contains("high school") then
+            // High school divisions have no U-number; the oldest eligible players are U19
+            AgeGroup.Other "U19"
         elif
             d.Contains("over 30")
             || d.Contains("o30")

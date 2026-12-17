@@ -219,21 +219,22 @@ module Assignr =
         }
 
     // ---------- Create game ----------
-    let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =
+    let createGamePayload (leagueName: string) (inst: GameInstance) : CreateGame =
         let details = inst.Details
 
-        let payload: CreateGame =
-            { league_name = leagueName
-              home_team_name = details.Home
-              away_team_name = details.Away
-              venue_name = details.Venue
-              localized_date = Util.localizedDate details.Date
-              localized_time = Util.localizedTime details.Date
-              age_group_name = Core.AgeGroup.toString inst.AgeGroup
-              pattern = "Diagonal (3)"
-              published = false
-              notes = details.Notes }
+        { league_name = leagueName
+          home_team_name = details.Home
+          away_team_name = details.Away
+          venue_name = details.Venue
+          localized_date = Util.localizedDate details.Date
+          localized_time = Util.localizedTime details.Date
+          age_group_name = Core.AgeGroup.toString inst.AgeGroup
+          pattern = "Diagonal (3)"
+          published = false
+          notes = details.Notes }
 
+    let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =
+        let payload = createGamePayload leagueName inst
         let body = JsonSerializer.Serialize(payload, Http.jsonOptions)
 
         task {

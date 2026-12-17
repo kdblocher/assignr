@@ -19,14 +19,13 @@ module UserConfig =
 
     let private normalizeValue (value: obj) =
         match value with
-        | null -> None
         | :? string as s -> Some s
         | :? bool as b -> Some(if b then "true" else "false")
         | :? int64 as i -> Some(string i)
         | :? int as i -> Some(string i)
         | :? double as d -> Some(d.ToString(System.Globalization.CultureInfo.InvariantCulture))
         | :? single as s -> Some(s.ToString(System.Globalization.CultureInfo.InvariantCulture))
-        | other -> Some(other.ToString())
+        | other -> Option.ofObj (other.ToString())
 
     let load path =
         let dict = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -35,14 +34,13 @@ module UserConfig =
             use reader = File.OpenText path
 
             try
-                let raw =
-                    deserializer.Deserialize(reader, typeof<IDictionary<string, obj>>) :?> IDictionary<string, obj>
-
-                if not (isNull raw) then
+                match deserializer.Deserialize(reader, typeof<IDictionary<string, obj>>) with
+                | :? IDictionary<string, obj | null> as raw ->
                     for kv in raw do
-                        match normalizeValue kv.Value with
+                        match Option.ofObj kv.Value |> Option.bind normalizeValue with
                         | Some value -> dict[kv.Key] <- value
                         | None -> ()
+                | _ -> () // An empty file deserializes to null.
             with _ ->
                 () // Treat malformed files as empty; prompts will refill.
 
@@ -50,13 +48,14 @@ module UserConfig =
           Values = dict
           Dirty = false }
 
+    let private ensureParentDirectory (path: string) =
+        match Option.ofObj (Path.GetDirectoryName path) with
+        | Some dir when dir <> "" -> Directory.CreateDirectory dir |> ignore
+        | _ -> ()
+
     let ensureExists (store: Store) =
         if not (File.Exists store.Path) then
-            let dir = Path.GetDirectoryName store.Path
-
-            if not (String.IsNullOrEmpty dir) then
-                Directory.CreateDirectory dir |> ignore
-
+            ensureParentDirectory store.Path
             File.WriteAllText(store.Path, "# Assignr Import config\n")
 
     let tryGet (store: Store) key =
@@ -75,10 +74,7 @@ module UserConfig =
         if not store.Dirty then
             ()
         else
-            let dir = Path.GetDirectoryName store.Path
-
-            if not (String.IsNullOrEmpty dir) then
-                Directory.CreateDirectory dir |> ignore
+            ensureParentDirectory store.Path
 
             let ordered = Dictionary<string, string>()
 

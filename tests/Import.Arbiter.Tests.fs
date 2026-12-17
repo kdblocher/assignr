@@ -7,7 +7,7 @@ open AssignrImport
 open AssignrImport.Core
 open AssignrImport.Import
 
-let private withTempFile content f =
+let private withTempFile (content: string) f =
     let path = Path.GetTempFileName()
     File.WriteAllText(path, content)
     try

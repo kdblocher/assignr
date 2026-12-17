@@ -6,7 +6,7 @@ open Expecto
 open AssignrImport.Core
 open AssignrImport.Import
 
-let private withTempFile fileName content f =
+let private withTempFile fileName (content: string) f =
     let dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
     Directory.CreateDirectory dir |> ignore
     let path = Path.Combine(dir, fileName)

@@ -36,7 +36,10 @@ module Http =
                 failwith "OAuth token failure"
 
             let doc = JsonDocument.Parse(body).RootElement
-            return doc.GetProperty("access_token").GetString()
+            return
+                doc.GetProperty("access_token").GetString()
+                |> Option.ofObj
+                |> Option.defaultWith (fun () -> failwith "OAuth token response has no access_token")
         }
 
     let mkClient (token: string) =
@@ -53,7 +56,9 @@ module Http =
                 if url.StartsWith("http") then
                     url
                 else
-                    http.BaseAddress.ToString().TrimEnd('/') + "/" + url.TrimStart('/')
+                    match Option.ofObj http.BaseAddress with
+                    | Some baseAddress -> baseAddress.ToString().TrimEnd('/') + "/" + url.TrimStart('/')
+                    | None -> failwithf "Relative URL %s needs an HttpClient with a BaseAddress" url
 
             Log.info "GET %s" abs
             use! resp = http.GetAsync(abs)

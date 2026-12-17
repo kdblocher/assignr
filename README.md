@@ -8,7 +8,7 @@ then upload directly to Assignr or produce a CSV you can import yourself.
 
 **Requirements**
 
-- .NET 8 SDK
+- .NET 11 SDK
 - Assignr API credentials (client id and secret)
 - A schedule export from Arbiter (TXT), GameOfficials (CSV), GotSport (CSV), or an Alliance friendlies grid (CSV)
 

@@ -40,12 +40,9 @@ module Program =
             if File.Exists configPath || File.Exists envExample || File.Exists solution || Directory.Exists gitDir then
                 Some dir
             else
-                let parent = Directory.GetParent dir
-
-                if isNull parent then
-                    None
-                else
-                    tryFindRoot parent.FullName (maxDepth - 1)
+                match Option.ofObj (Directory.GetParent dir) with
+                | None -> None
+                | Some parent -> tryFindRoot parent.FullName (maxDepth - 1)
 
     let private resolveConfigFilePath () =
         match Environment.GetEnvironmentVariable "ASSIGNR_CONFIG_FILE" |> Option.ofObj with

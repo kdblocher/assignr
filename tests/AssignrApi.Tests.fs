@@ -1,0 +1,28 @@
+module AssignrImport.Tests.AssignrApiTests
+
+open System
+open Expecto
+open AssignrImport.Core
+open AssignrImport.Api
+
+let private soccerPlanetGame =
+    { Details =
+        { ID = "82229"
+          Venue = "Soccer Planet"
+          SubVenue = "Indoor Field 1"
+          Date = DateTime(2026, 12, 16, 19, 0, 0)
+          Gender = Coed
+          Home = "Dad City"
+          Away = "Spain"
+          Notes = "Over 30" }
+      AgeGroup = Other "Indoor - Adult"
+      Pattern = Solo "" }
+
+[<Tests>]
+let tests =
+    testList
+        "AssignrApi.createGamePayload"
+        [ test "sends the game's pattern as pattern_name" {
+              let payload = Assignr.createGamePayload "Soccer Planet" soccerPlanetGame
+              Expect.equal payload.pattern_name "Solo" "Solo pattern"
+          } ]

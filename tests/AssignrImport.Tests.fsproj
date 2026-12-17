@@ -16,6 +16,7 @@
     <Compile Include="Import.Arbiter.Tests.fs" />
     <Compile Include="Import.Alliance.Tests.fs" />
     <Compile Include="Export.AssignrCsv.Tests.fs" />
+    <Compile Include="AssignrApi.Tests.fs" />
     <Compile Include="Transform.Arbiter.Tests.fs" />
     <Compile Include="Transform.GotSport.Tests.fs" />
     <Compile Include="Transform.GameOfficials.Tests.fs" />

@@ -22,7 +22,7 @@ module Assignr =
           localized_date: string
           localized_time: string
           age_group_name: string
-          pattern: string
+          pattern_name: string
           published: bool
           notes: string }
 
@@ -229,7 +229,7 @@ module Assignr =
           localized_date = Util.localizedDate details.Date
           localized_time = Util.localizedTime details.Date
           age_group_name = Core.AgeGroup.toString inst.AgeGroup
-          pattern = "Diagonal (3)"
+          pattern_name = Pattern.toAssignrName inst.Pattern
           published = false
           notes = details.Notes }
 

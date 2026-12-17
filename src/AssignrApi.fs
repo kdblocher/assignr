@@ -103,7 +103,9 @@ module Assignr =
                 // Some tenants return 404 when you ask beyond the last page → treat as end.
                 | :? HttpRequestException as ex when ex.Message.Contains(" 404") -> keepGoing <- false
                 | :? AggregateException as aex when
-                    aex.InnerException <> null && aex.InnerException.Message.Contains(" 404")
+                    aex.InnerException
+                    |> Option.ofObj
+                    |> Option.exists (fun inner -> inner.Message.Contains(" 404"))
                     ->
                     keepGoing <- false
 
@@ -165,19 +167,19 @@ module Assignr =
     // ---------- Existing games (for dedupe) ----------
     let private parseExistingGame (el: JsonElement) : Ports.ExistingGame option =
         try
-            let id = el.GetProperty("user_defined_id").GetString()
+            let id = el.GetProperty("user_defined_id").GetString() |> Option.ofObj |> Option.defaultValue ""
 
             let starts =
                 (tryProp el "start_time" |> Option.orElse (tryProp el "starts_at"))
                 |> Option.bind (fun v ->
                     if v.ValueKind = JsonValueKind.String then
-                        Some(v.GetString())
+                        Option.ofObj (v.GetString())
                     else
                         None)
                 |> Option.defaultWith (fun () -> failwith "no start_time")
 
             let dto =
-                DateTimeOffset.Parse(starts, null, Globalization.DateTimeStyles.RoundtripKind)
+                DateTimeOffset.Parse(starts, Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.RoundtripKind)
 
             let home = findStr el [ "home_team"; "home_team_name" ] |> Option.defaultValue ""
             let away = findStr el [ "away_team"; "away_team_name" ] |> Option.defaultValue ""

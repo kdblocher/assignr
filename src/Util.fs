@@ -87,7 +87,7 @@ module Util =
         names
         |> List.tryPick (fun n ->
             match tryProp el n with
-            | Some v when v.ValueKind = JsonValueKind.String -> Some(v.GetString())
+            | Some v when v.ValueKind = JsonValueKind.String -> Option.ofObj (v.GetString())
             | _ -> None)
 
     let toUtc (tz: TimeZoneInfo) (dtLocal: DateTime) : DateTimeOffset =

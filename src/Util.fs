@@ -6,16 +6,19 @@ open System.Text
 open System.Text.Json
 
 module Util =
-    let inline trimOrEmpty (s: string) = if isNull s then "" else s.Trim()
+    let inline trimOrEmpty (s: string | null) =
+        match s with
+        | null -> ""
+        | s -> s.Trim()
 
-    let eqi (a: string) (b: string) =
+    let eqi (a: string | null) (b: string | null) =
         String.Equals(trimOrEmpty a, trimOrEmpty b, StringComparison.OrdinalIgnoreCase)
 
     /// Minimal CSV line parser (handles quotes, commas, and double-quotes inside fields)
-    let parseCsvLine (line: string) =
-        if isNull line then
-            List.empty
-        else
+    let parseCsvLine (line: string | null) =
+        match line with
+        | null -> List.empty
+        | line ->
             let res = ResizeArray<string>()
             let sb = StringBuilder()
             let mutable i = 0

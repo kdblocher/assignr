@@ -13,6 +13,7 @@ let private cli: CliArgs =
       venue = None
       tzId = "America/Chicago"
       dryRun = true
+      publish = false
       assignments = AssignMode.AssignNone
       includeUnassigned = true
       dedup = false

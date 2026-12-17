@@ -40,7 +40,7 @@ module Assignr =
                             Log.info "  -> DRY-RUN create"
                         else
                             let newId =
-                                Api.Assignr.createGame http cli.siteId cli.league inst
+                                Api.Assignr.createGame http cli.siteId cli.league cli.publish inst
                                 |> Async.AwaitTask
                                 |> Async.RunSynchronously
 

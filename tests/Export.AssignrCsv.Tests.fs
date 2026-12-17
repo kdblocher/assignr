@@ -25,6 +25,7 @@ let private mkCli dedup csvPath venueOpt =
       venue = venueOpt
       tzId = "America/Chicago"
       dryRun = true
+      publish = false
       assignments = AssignMode.AssignAll
       includeUnassigned = true
       dedup = dedup

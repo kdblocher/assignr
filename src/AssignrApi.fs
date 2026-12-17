@@ -26,7 +26,7 @@ module Assignr =
           gender_name: string
           subvenue: string
           user_defined_id: string
-          published: bool
+          is_public: string
           public_note_text: string }
 
     let private tryGetInt (el: JsonElement) (name: string) =
@@ -222,7 +222,7 @@ module Assignr =
         }
 
     // ---------- Create game ----------
-    let createGamePayload (leagueName: string) (inst: GameInstance) : CreateGame =
+    let createGamePayload (leagueName: string) (publish: bool) (inst: GameInstance) : CreateGame =
         let details = inst.Details
 
         { league_name = leagueName
@@ -236,11 +236,11 @@ module Assignr =
           gender_name = Gender.toString details.Gender
           subvenue = details.SubVenue
           user_defined_id = details.ID
-          published = false
+          is_public = (if publish then "true" else "false")
           public_note_text = details.Notes }
 
-    let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =
-        let payload = createGamePayload leagueName inst
+    let createGame (http: HttpClient) (siteId: string) (leagueName: string) (publish: bool) (inst: GameInstance) =
+        let payload = createGamePayload leagueName publish inst
         let body = JsonSerializer.Serialize(payload, Http.jsonOptions)
 
         task {

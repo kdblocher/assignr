@@ -14,6 +14,7 @@ let private mkCli =
       venue = None
       tzId = "America/Chicago"
       dryRun = true
+      publish = false
       assignments = AssignMode.AssignAll
       includeUnassigned = true
       dedup = true

@@ -49,6 +49,7 @@ IMPORT_FILE="$HOME/Downloads/Game Officials Export.csv" \
 - `--canonicalize-venues=true` – fetches venues from Assignr and fuzzy-matches imported venue text.
 - `--assignments=me --my-name="Your Name"` – only keep your name in the crew assignments.
 - `--dedup=false` – skip duplicate detection if you want to re-import everything.
+- `--publish=true` – publish games created with `--export-kind=assignr-api` (default: unpublished).
 
 ## Configuration + Interactive CLI
 

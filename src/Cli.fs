@@ -19,6 +19,7 @@ module Cli =
           venue: string option
           tzId: string
           dryRun: bool
+          publish: bool
           assignments: AssignMode
           includeUnassigned: bool
           dedup: bool
@@ -141,6 +142,7 @@ module Cli =
           venue = parseStrOpt "venue" |> Option.orElse (configValue (Some "venue"))
           tzId = requestWithDefault "tz" (Some "tz") "America/Chicago"
           dryRun = boolWithConfig "dry-run" (Some "dryRun") true
+          publish = boolWithConfig "publish" (Some "publish") false
           assignments = assignments
           includeUnassigned = boolWithConfig "include-unassigned" (Some "includeUnassigned") true
           dedup = boolWithConfig "dedup" (Some "dedup") true
@@ -188,11 +190,12 @@ module Cli =
 
     let toLogString (c: CliArgs) =
         sprintf
-            "siteId=%s leagueName=%s tzId=%s dryRun=%b assignments=%A includeUnassigned=%b dedup=%b canonicalizeVenues=%b myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
+            "siteId=%s leagueName=%s tzId=%s dryRun=%b publish=%b assignments=%A includeUnassigned=%b dedup=%b canonicalizeVenues=%b myName=%s importKind=%A importPath=%s exportKind=%A csvOutput=%s clientId=%s clientSecret=%s"
             c.siteId
             c.league
             c.tzId
             c.dryRun
+            c.publish
             c.assignments
             c.includeUnassigned
             c.dedup

@@ -14,6 +14,7 @@ let private mkCli assignments myName =
       venue = None
       tzId = "America/Chicago"
       dryRun = true
+      publish = false
       assignments = assignments
       includeUnassigned = true
       dedup = true

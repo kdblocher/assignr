@@ -12,3 +12,4 @@ bin
 .ionide/
 .fake
 assignr-upload.csv
+.gradle/

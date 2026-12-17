@@ -6,12 +6,11 @@ open AssignrImport.Util
 module VenueMatch =
     type Resolver = string -> string option
 
-    let private norm (s: string) =
-        if isNull s then "" else s.Trim().ToLowerInvariant()
+    let private norm (s: string) = s.Trim().ToLowerInvariant()
 
     let private levenshtein (a: string) (b: string) =
-        let m = if isNull a then 0 else a.Length
-        let n = if isNull b then 0 else b.Length
+        let m = a.Length
+        let n = b.Length
 
         if m = 0 then
             n
@@ -20,14 +19,12 @@ module VenueMatch =
         else
             let prev = Array.init (n + 1) id
             let curr = Array.zeroCreate (n + 1)
-            let a' = if isNull a then "" else a
-            let b' = if isNull b then "" else b
 
             for i in 1 .. m do
                 curr.[0] <- i
 
                 for j in 1 .. n do
-                    let cost = if a'.[i - 1] = b'.[j - 1] then 0 else 1
+                    let cost = if a.[i - 1] = b.[j - 1] then 0 else 1
                     let deletion = prev.[j] + 1
                     let insertion = curr.[j - 1] + 1
                     let substitution = prev.[j - 1] + cost

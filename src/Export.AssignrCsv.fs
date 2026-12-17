@@ -12,12 +12,9 @@ open AssignrImport.Ports
 module AssignrCsv =
 
     let private escape (s: string) =
-        if isNull s then
-            ""
-        else
-            let needQuote = s.Contains(",") || s.Contains("\"") || s.Contains("\n")
-            let t = s.Replace("\"", "\"\"")
-            if needQuote then "\"" + t + "\"" else t
+        let needQuote = s.Contains(",") || s.Contains("\"") || s.Contains("\n")
+        let t = s.Replace("\"", "\"\"")
+        if needQuote then "\"" + t + "\"" else t
 
     // Full header order
     let private headers: string list =

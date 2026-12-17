@@ -12,8 +12,7 @@ open AssignrImport.Util
 module GotSport =
 
     // normalize a header key
-    let private norm (s: string) =
-        if isNull s then "" else s.Trim().ToLowerInvariant()
+    let private norm (s: string) = s.Trim().ToLowerInvariant()
 
     // Build header index: normalized header -> column index
     let private headerIndex (headers: string[]) =
@@ -68,13 +67,10 @@ module GotSport =
                 | _ -> None
 
     let private normalizeSubVenue (s: string) =
-        if isNull s then
-            ""
-        else
-            let s = s.Trim()
-            // If there’s a digit, keep from the first digit to the end; else return original
-            let m = Regex.Match(s, @"\d+.*$")
-            if m.Success then m.Value.Trim() else s
+        let s = s.Trim()
+        // If there’s a digit, keep from the first digit to the end; else return original
+        let m = Regex.Match(s, @"\d+.*$")
+        if m.Success then m.Value.Trim() else s
 
     let private genderOf (s: string option) : Gender =
         match s with
@@ -98,7 +94,7 @@ module GotSport =
                 Gender.Unknown
 
     let private ageGroupOf (division: string) : AgeGroup =
-        let dRaw = if isNull division then "" else division.Trim()
+        let dRaw = division.Trim()
         let d = dRaw.ToLowerInvariant()
 
         if d.Contains("varsity") && not (d.Contains("junior")) then

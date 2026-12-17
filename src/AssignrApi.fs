@@ -23,8 +23,11 @@ module Assignr =
           localized_time: string
           age_group_name: string
           pattern_name: string
+          gender_name: string
+          subvenue: string
+          user_defined_id: string
           published: bool
-          notes: string }
+          public_note_text: string }
 
     let private tryGetInt (el: JsonElement) (name: string) =
         match tryProp el name with
@@ -230,8 +233,11 @@ module Assignr =
           localized_time = Util.localizedTime details.Date
           age_group_name = Core.AgeGroup.toString inst.AgeGroup
           pattern_name = Pattern.toAssignrName inst.Pattern
+          gender_name = Gender.toString details.Gender
+          subvenue = details.SubVenue
+          user_defined_id = details.ID
           published = false
-          notes = details.Notes }
+          public_note_text = details.Notes }
 
     let createGame (http: HttpClient) (siteId: string) (leagueName: string) (inst: GameInstance) =
         let payload = createGamePayload leagueName inst
